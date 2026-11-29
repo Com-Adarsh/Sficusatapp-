@@ -1,9 +1,8 @@
 "use client";
 
 import PageShell from "../components/PageShell";
-import { api } from "@/lib/convex-api";
+import { useAcademicProfile } from "@/lib/hooks/use-academic-profile";
 import { createClient as createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { useQuery } from "convex/react";
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
@@ -23,7 +22,8 @@ const starterPrompts = [
 function AIPageContent() {
   const searchParams = useSearchParams();
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
-  const profile = useQuery(api.platform.myAcademicProfile, signedIn === true ? {} : "skip");
+  const profileState = useAcademicProfile();
+  const profile = profileState.status === "ready" ? profileState.profile : null;
   const [subject, setSubject] = useState(searchParams.get("subject") ?? "");
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);

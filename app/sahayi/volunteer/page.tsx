@@ -1,10 +1,39 @@
 "use client";
 import PageShell from "../../components/PageShell";
 import AcademicSelectors from "../../components/AcademicSelectors";
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
+import { FormMessage } from "../../components/States";
+import { CUSAT_PROGRAMMES, CUSAT_DEPARTMENT_BY_ID } from "@/lib/cusat-catalog";
+import { requireBrowserUser } from "@/lib/supabase/require-user";
+import { friendlyError } from "@/lib/supabase/errors";
 
 export default function Volunteer() {
   const [s, setS] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setError("");
+    const f = new FormData(e.currentTarget);
+    const session = await requireBrowserUser();
+    if (!session) return;
+    setBusy(true);
+    const text = (k: string) => String(f.get(k) ?? "").trim() || null;
+    const programme = CUSAT_PROGRAMMES.find((p) => p.id === programmeId)?.name ?? CUSAT_DEPARTMENT_BY_ID[departmentId]?.name ?? null;
+    const semester = Number(f.get("semester"));
+    const { error } = await session.supabase.from("scribe_volunteers").insert({
+      user_id: session.user.id,
+      department_programme: programme,
+      semester: Number.isFinite(semester) && semester > 0 ? semester : null,
+      subjects: text("subjects"),
+      languages: text("languages"),
+      availability: text("availability"),
+    });
+    setBusy(false);
+    if (error) return setError(error.code === "23505" ? "You have already applied. A coordinator will review your application." : friendlyError(error));
+    setS(true);
+  }
   const [departmentId, setDepartmentId] = useState("");
   const [programmeId, setProgrammeId] = useState("");
 
@@ -14,7 +43,7 @@ export default function Volunteer() {
         <div className="shell">
           <div className="eyebrow">Sahayi · Volunteer</div>
           <h1>Become a <em>scribe.</em></h1>
-          <p>Register your academic strengths, languages and availability for coordinator review. Demo mode does not store your details.</p>
+          <p>Register your academic strengths, languages and availability for coordinator review.</p>
           <div className="form-hero-meta"><span>✦ Flexible availability</span><span>✦ Coordinator review</span><span>✦ Student support</span></div>
         </div>
       </section>
@@ -24,10 +53,9 @@ export default function Volunteer() {
           <div className="form-success">
             <div className="form-success-icon">✓</div>
             <h2>Volunteer application <em>recorded.</em></h2>
-            <p>Demo application ID: SV-DEMO-001. Coordinator vetting and assignment matching will be enabled with the backend.</p>
+            <p>Your application is saved and pending review by a Sahayi coordinator. Proposed assignments will appear on your assignments page.</p>
             <div className="actions">
               <a className="btn primary" href="/sahayi/assignments">View assignments</a>
-              <button className="btn" onClick={() => setS(false)}>Apply again</button>
             </div>
           </div>
         </div>
@@ -43,7 +71,7 @@ export default function Volunteer() {
                   <p>Share your academic strengths, languages and available time.</p>
                 </div>
               </div>
-              <form className="polished-form" onSubmit={(e) => { e.preventDefault(); setS(true); }}>
+              <form className="polished-form" onSubmit={submit}>
                 <div className="polished-grid">
                   <AcademicSelectors
                     departmentId={departmentId}
@@ -56,25 +84,26 @@ export default function Volunteer() {
                   />
                   <label className="polished-field">
                     <span>Semester</span>
-                    <input type="number" min="1" max="20" placeholder="e.g. 4" />
+                    <input name="semester" type="number" min="1" max="12" placeholder="e.g. 4" />
                   </label>
                   <label className="polished-field">
                     <span>Subjects you can support</span>
-                    <input placeholder="Subjects" />
+                    <input name="subjects" maxLength={300} placeholder="Subjects" />
                   </label>
                   <label className="polished-field">
                     <span>Languages</span>
-                    <input placeholder="English, Malayalam…" />
+                    <input name="languages" maxLength={120} placeholder="English, Malayalam…" />
                   </label>
                   <label className="polished-field full">
                     <span>Availability <b>*</b></span>
-                    <textarea rows={4} required placeholder="Days / times you are usually available" />
+                    <textarea name="availability" rows={4} required maxLength={500} placeholder="Days / times you are usually available" />
                   </label>
                 </div>
                 <div className="form-actions">
                   <div className="form-note"><strong>✓</strong><span>Your details are reviewed by the Sahayi coordinator before assignment.</span></div>
-                  <button className="btn primary">Apply as volunteer →</button>
+                  <button className="btn primary" disabled={busy}>{busy ? "Submitting…" : "Apply as volunteer"}</button>
                 </div>
+                {error && <FormMessage kind="error">{error}</FormMessage>}
               </form>
             </div>
             <aside className="form-aside">

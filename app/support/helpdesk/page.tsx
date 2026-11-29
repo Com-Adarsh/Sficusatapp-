@@ -1,19 +1,33 @@
-"use client";
 import PageShell from "../../components/PageShell";
-import {useState} from "react";
-const groups=[["Hostel Helpdesk","PG hostels and university hostels for boys and girls, with facilities, location and verified community listings.","/support/helpdesk/hostels","⌂"],["Academic Helpdesk","Departments, academic contacts, programme guidance and student-submitted help information.","/support/helpdesk/academic","▦"],["Nearby Student Spots","Tea spots, cafés, parlours and other places students can discover around campus.","/support/helpdesk/spots","☕"]];
-export default function Helpdesk(){
- const[q,setQ]=useState("");const[submitted,setSubmitted]=useState(false);
- return <PageShell><section className="hero compact form-hero"><div className="shell"><div className="eyebrow">Student Support · Helpdesk</div><h1>Find the right <em>help.</em></h1><p>Hostel, academic and nearby-student-life information in one community-maintained helpdesk.</p><div className="form-hero-meta"><span>⌂ Hostel Helpdesk</span><span>▦ Academic Helpdesk</span><span>☕ Student Spots</span></div></div></section>
- <section className="section"><div className="shell grid3">{groups.map(([t,d,h,i])=><a className="card" href={h} key={t}><div className="icon">{i}</div><h3>{t}</h3><p>{d}</p><div className="chips"><span className="chip">Open →</span></div></a>)}</div></section>
- <section className="section"><div className="shell"><div className="form-card"><div className="form-card-head"><div className="form-card-icon">⌕</div><div><small>Community directory</small><h2>Search the helpdesk</h2><p>Search hostels, departments and student-friendly spots.</p></div></div><div className="polished-form"><label className="polished-field"><span>What are you looking for?</span><input value={q} onChange={e=>setQ(e.target.value)} placeholder="e.g. boys hostel, Statistics, tea shop…"/></label>{q&&<div className="notice" style={{marginTop:14}}>Search is ready for the live directory. Matching records will appear after backend connection.</div>}</div></div></div></section>
- <section className="form-section" id="suggest"><div className="shell"><div className="form-card"><div className="form-card-head"><div className="form-card-icon">＋</div><div><small>Community contribution</small><h2>What would you like to add?</h2><p>Help keep the student directory useful. All contributions should be verified before publication.</p></div></div>
- {submitted?<div className="form-success" style={{margin:"24px auto 0"}}><div className="form-success-icon">✓</div><h2>Suggestion <em>received.</em></h2><p>Your contribution has been captured in demo mode. A moderator should verify community-submitted details before publishing them.</p><button className="btn primary" onClick={()=>setSubmitted(false)}>Add another</button></div>:
- <form className="polished-form" onSubmit={e=>{e.preventDefault();setSubmitted(true)}}><div className="polished-grid">
-  <label className="polished-field"><span>What would you like to add?</span><select><option>New hostel</option><option>Department information</option><option>Nearby spot</option></select></label>
-  <label className="polished-field"><span>Name <b>*</b></span><input required placeholder="Name"/></label>
-  <label className="polished-field full"><span>Details <b>*</b></span><textarea required rows={4} placeholder="Facilities, timings, contact method, approximate location, notes…"/></label>
-  <label className="polished-field full"><span>Location / map link</span><input placeholder="Google Maps link or location details"/></label>
- </div><div className="form-actions"><div className="form-note"><strong>✓</strong><span>Community submissions are reviewed before they are published.</span></div><button className="btn primary">Submit for verification →</button></div></form>}
- </div></div></section></PageShell>
+import TicketForm from "./TicketForm";
+
+const groups = [
+  ["Hostel Helpdesk", "University and PG hostels for boys and girls. Suggest a hostel for moderator verification.", "/support/helpdesk/hostels", "⌂"],
+  ["Academic Helpdesk", "Departments, programmes and the CBT examination platform.", "/support/helpdesk/academic", "▦"],
+  ["Nearby Student Spots", "Tea spots, cafés, parlours and other places students recommend around campus.", "/support/helpdesk/spots", "☕"],
+];
+
+export default function Helpdesk() {
+  return <PageShell>
+    <section className="hero compact form-hero"><div className="shell">
+      <div className="eyebrow">Student Support · Helpdesk</div>
+      <h1>Find the right <em>help.</em></h1>
+      <p>Open a private support ticket, or browse hostel, academic and campus-life help.</p>
+      <div className="actions"><a className="btn primary" href="#ticket">Open a ticket</a><a className="btn" href="/support/grievance">Submit a grievance</a></div>
+    </div></section>
+    <section className="section"><div className="shell grid3">{groups.map(([t, d, h, i]) => <a className="card" href={h} key={t}><div className="icon" aria-hidden="true">{i}</div><h3>{t}</h3><p>{d}</p><div className="chips"><span className="chip">Open →</span></div></a>)}</div></section>
+    <section className="form-section" id="ticket"><div className="shell"><div className="form-card">
+      <div className="form-card-head"><div className="form-card-icon" aria-hidden="true">?</div><div><small>Private support ticket</small><h2>How can we help?</h2><p>Support staff see your ticket and update its status. It is never published.</p></div></div>
+      <TicketForm
+        category={{ field: "category" }}
+        subjectField="subject"
+        submitLabel="Open ticket"
+        fields={[
+          { name: "category", label: "Topic", type: "select", required: true, options: [["general", "General"], ["academic", "Academic"], ["hostel", "Hostel"], ["scholarship", "Scholarship"], ["accessibility", "Accessibility"], ["platform", "This website"], ["takedown", "Photo or content takedown"], ["listing_suggestion", "Suggest a listing"]] },
+          { name: "subject", label: "Subject", required: true, maxLength: 160, placeholder: "A short summary" },
+          { name: "details", label: "Details", type: "textarea", required: true, placeholder: "What do you need help with? Avoid passwords and unnecessary personal details." },
+        ]}
+      />
+    </div></div></section>
+  </PageShell>;
 }

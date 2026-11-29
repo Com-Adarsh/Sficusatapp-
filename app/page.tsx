@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import PageShell from "./components/PageShell";
 import ModuleLogo from "./components/ModuleLogo";
-import { ArrowRight, BookOpen, BriefcaseBusiness, LifeBuoy, Search, Sparkles, Droplets, Accessibility, Palette, Bell } from "lucide-react";
+import { ArrowRight, BookOpen, BriefcaseBusiness, LifeBuoy, Search, Sparkles, Droplets, Accessibility, Palette, Bell, UserRound } from "lucide-react";
 import type { ReactNode } from "react";
 
 const services: Array<{title:string; description:string; href:string; icon:ReactNode; tone:string}> = [
@@ -29,13 +29,13 @@ export default function Home() {
               <h1>Everything you need for <em>CUSAT.</em></h1>
               <p>Study smarter, get support, discover opportunities and access student initiatives from one place.</p>
             </div>
-            <a className="pro-avatar-link" href="/profile" aria-label="Open profile"><CircleUser /></a>
+            <a className="pro-avatar-link" href="/dashboard" aria-label="Open your dashboard"><span className="pro-avatar"><UserRound size={20} aria-hidden="true" /></span></a>
           </div>
 
           <a className="pro-search" href="/search">
             <Search size={19} aria-hidden="true" />
             <span>Search notes, services, opportunities…</span>
-            <kbd>⌘ K</kbd>
+            
           </a>
 
           <div className="pro-quick-strip">
@@ -99,8 +99,4 @@ export default function Home() {
       </div>
     </PageShell>
   );
-}
-
-function CircleUser() {
-  return <span style={{display:"grid",placeItems:"center"}}><span className="pro-avatar">S</span></span>;
 }

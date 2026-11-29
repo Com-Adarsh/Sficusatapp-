@@ -1,4 +1,64 @@
-"use client";
-import PageShell from "../components/PageShell"; import {useState} from "react";
-const cats=["All","Academic","Student Support","SFI CUSAT","Opportunities","Initiatives"];
-export default function Updates(){const[active,setActive]=useState("All");return <PageShell><section className="hero compact"><div className="shell"><div className="eyebrow">Updates</div><h1>What’s happening <em>now.</em></h1><p>Announcements, academic notices, opportunities and initiative updates in one place. Organisational posts are always labelled SFI CUSAT.</p></div></section><section className="section"><div className="shell"><div className="chips" style={{marginBottom:20}}>{cats.map(c=><button className={`chip${active===c?" primary-chip":""}`} style={{border:"0",cursor:"pointer"}} onClick={()=>setActive(c)} key={c}>{c}</button>)}</div><div className="empty"><strong>No verified live announcements in demo mode</strong><p>Selected category: {active}. Verified posts will appear here after the moderation workflow is connected.</p><a className="btn" href="/sign-in" style={{marginTop:14}}>Sign in for notifications</a></div></div></section><section className="section"><div className="shell grid3"><div className="card"><span className="chip">Academic</span><h3 style={{marginTop:12}}>Official-source first</h3><p>Academic updates should link back to the relevant official university source.</p></div><div className="card"><span className="chip">SFI CUSAT</span><h3 style={{marginTop:12}}>Clearly labelled</h3><p>Organisational posts are kept distinct from university announcements and services.</p></div><div className="card"><span className="chip">Safety</span><h3 style={{marginTop:12}}>Moderated publishing</h3><p>Content moves through verification before it becomes a live announcement.</p></div></div></section></PageShell>}
+import PageShell from "../components/PageShell";
+import { EmptyState, ErrorState, formatDate } from "../components/States";
+import { createClient } from "@/lib/supabase/server";
+
+export const dynamic = "force-dynamic";
+
+type Announcement = { id: string; title: string; body: string; category: string; source_url: string | null; pinned: boolean; published_at: string | null; created_at: string };
+
+const label = (c: string) => c.replace(/_/g, " ").replace(/\b\w/g, (m) => m.toUpperCase());
+
+export default async function Updates({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const params = await searchParams;
+  const active = typeof params.category === "string" ? params.category : "all";
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("announcements")
+    .select("id,title,body,category,source_url,pinned,published_at,created_at")
+    .eq("status", "published")
+    .order("pinned", { ascending: false })
+    .order("published_at", { ascending: false, nullsFirst: false })
+    .limit(100);
+  const all = (data ?? []) as Announcement[];
+  const categories = Array.from(new Set(all.map((a) => a.category))).sort();
+  const rows = active === "all" ? all : all.filter((a) => a.category === active);
+
+  return (
+    <PageShell>
+      <section className="hero compact">
+        <div className="shell">
+          <div className="eyebrow">Updates</div>
+          <h1>What&apos;s happening <em>now.</em></h1>
+          <p>Announcements, academic notices, opportunities and initiative updates. Organisational posts are labelled SFI CUSAT, and academic notices link to the official source.</p>
+        </div>
+      </section>
+      <section className="section">
+        <div className="shell">
+          {categories.length > 1 && (
+            <nav className="chips" aria-label="Filter updates by category" style={{ marginTop: 0, marginBottom: 20 }}>
+              {["all", ...categories].map((c) => (
+                <a key={c} href={c === "all" ? "/updates" : `/updates?category=${encodeURIComponent(c)}`} className={`chip${active === c ? " chip-active" : ""}`} aria-current={active === c ? "page" : undefined}>{c === "all" ? "All" : label(c)}</a>
+              ))}
+            </nav>
+          )}
+          {error ? <ErrorState title="Updates could not load" />
+            : rows.length === 0 ? <EmptyState title="No published updates yet" action={<a className="btn" href="/notifications">Your notifications</a>}>Verified announcements appear here as soon as they are published.</EmptyState>
+            : <div className="list card">
+                {rows.map((a) => (
+                  <article className="update-item" key={a.id}>
+                    <div className="chips" style={{ marginTop: 0 }}>
+                      {a.pinned && <span className="chip chip-active">Pinned</span>}
+                      <span className="chip">{label(a.category)}</span>
+                      <span className="fine">{formatDate(a.published_at ?? a.created_at)}</span>
+                    </div>
+                    <h3>{a.title}</h3>
+                    <p>{a.body}</p>
+                    {a.source_url && <a className="text-link" href={a.source_url} target="_blank" rel="noopener noreferrer">Official source ↗</a>}
+                  </article>
+                ))}
+              </div>}
+        </div>
+      </section>
+    </PageShell>
+  );
+}

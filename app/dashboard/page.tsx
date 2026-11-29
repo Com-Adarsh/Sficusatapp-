@@ -1,8 +1,7 @@
 "use client";
 
 import PageShell from "../components/PageShell";
-import { api } from "@/lib/convex-api";
-import { useQuery } from "convex/react";
+import { useAcademicProfile } from "@/lib/hooks/use-academic-profile";
 import { ArrowRight, BookOpen, BriefcaseBusiness, LifeBuoy, Sparkles, UserRound } from "lucide-react";
 
 const actions = [
@@ -13,7 +12,8 @@ const actions = [
 ];
 
 export default function Dashboard() {
-  const profile = useQuery(api.platform.myAcademicProfile);
+  const state = useAcademicProfile();
+  const profile = state.status === "ready" ? state.profile : null;
   const academicLabel = profile?.programme
     ? profile.programme + (profile.semester ? " · Semester " + profile.semester : "")
     : "Complete your academic profile";
@@ -30,7 +30,20 @@ export default function Dashboard() {
             </div>
             <a className="pro-avatar pro-avatar-large" href="/profile" aria-label="Open profile"><UserRound size={22}/></a>
           </div>
-          {!profile?.programme && (
+          {state.status === "signed-out" && (
+            <a className="pro-profile-prompt" href="/sign-in?next=/dashboard">
+              <span className="pro-prompt-icon"><UserRound size={19}/></span>
+              <span><strong>Sign in to personalise your dashboard</strong><small>Your academic profile and requests appear here once you sign in</small></span>
+              <ArrowRight size={17}/>
+            </a>
+          )}
+          {state.status === "unavailable" && (
+            <div className="pro-profile-prompt" role="status">
+              <span className="pro-prompt-icon"><UserRound size={19}/></span>
+              <span><strong>Your academic profile could not be loaded</strong><small>{state.message} Everything else on the platform still works.</small></span>
+            </div>
+          )}
+          {state.status === "ready" && !profile?.programme && (
             <a className="pro-profile-prompt" href="/profile">
               <span className="pro-prompt-icon"><UserRound size={19}/></span>
               <span><strong>Complete your academic profile</strong><small>Department, programme, semester and scheme</small></span>

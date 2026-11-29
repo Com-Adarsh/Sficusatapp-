@@ -3,12 +3,26 @@ import type { MetadataRoute } from "next";
 const SITE_URL = "https://sficusatapp.vercel.app";
 
 const publicRoutes = [
-  // Demo-backed modules are intentionally excluded until live data is connected.
-
+  // Public pages that read live, published data or are static guidance.
   "/",
+  "/resources",
+  "/resources/browse",
+  "/opportunities",
+  "/opportunities/browse",
+  "/scholarships",
+  "/updates",
   "/support",
+  "/support/issues",
+  "/support/interventions",
+  "/support/helpdesk",
+  "/aashraya",
+  "/aashraya/camps",
   "/sahayi",
   "/samskara",
+  "/samskara/events",
+  "/samskara/competitions",
+  "/samskara/magazine",
+  "/samskara/gallery",
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
