@@ -1,3 +1,4 @@
+import FeatureIcon from "@/app/components/FeatureIcon";
 import PageShell from "../../../components/PageShell";
 import TicketForm from "../TicketForm";
 
@@ -12,7 +13,7 @@ export default function Spots() {
       <div className="empty" role="status"><strong>No verified spots yet</strong><p>Student suggestions are checked by a moderator before they are listed here.</p></div>
     </div></section>
     <section className="form-section" id="add"><div className="shell"><div className="form-card">
-      <div className="form-card-head"><div className="form-card-icon" aria-hidden="true">☕</div><div><small>Community contribution</small><h2>Suggest a student-friendly spot</h2></div></div>
+      <div className="form-card-head"><FeatureIcon name="spots" className="form-card-icon" /><div><small>Community contribution</small><h2>Suggest a student-friendly spot</h2></div></div>
       <TicketForm category="spot_listing" subjectField="name" subjectPrefix="Spot suggestion" submitLabel="Suggest this spot" fields={[
         { name: "name", label: "Place name", required: true },
         { name: "category", label: "Category", type: "select", options: [["tea", "Tea / snacks"], ["cafe", "Café"], ["parlour", "Parlour"], ["food", "Food"], ["other", "Other"]] },

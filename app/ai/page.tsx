@@ -1,4 +1,5 @@
 "use client";
+import { NoticeIcon } from "@/app/components/FeatureIcon";
 
 import PageShell from "../components/PageShell";
 import { useAcademicProfile } from "@/lib/hooks/use-academic-profile";
@@ -6,6 +7,8 @@ import { createClient as createSupabaseBrowserClient } from "@/lib/supabase/clie
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
+import { Camera, ImageIcon, Lightbulb, LogIn, SendHorizontal, Sparkles } from "lucide-react";
+import { ProgressBar } from "../components/Progress";
 
 type ChatMessage = {
   role: "user" | "assistant";
@@ -32,6 +35,14 @@ function AIPageContent() {
   const [error, setError] = useState("");
   const [remaining, setRemaining] = useState<number | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const logRef = useRef<HTMLDivElement>(null);
+
+  // Keep the newest message in view.
+  useEffect(() => {
+    const log = logRef.current;
+    if (log) log.scrollTop = log.scrollHeight;
+  }, [messages, busy]);
 
   useEffect(() => {
     createSupabaseBrowserClient().auth.getUser().then(({ data }) => {
@@ -107,19 +118,20 @@ function AIPageContent() {
     reader.readAsDataURL(file);
   }
 
+  const DAILY_LIMIT = 20;
   return (
     <PageShell>
       <section className="hero compact">
         <div className="shell">
-          <div className="eyebrow">Study Assistant</div>
+          <div className="eyebrow"><i className="dot" /> Study Assistant</div>
           <h1>Ask, understand, <em>learn.</em></h1>
           <p>
-            A student-run AI assistant for step-by-step academic explanations. Notes and syllabus grounding will be added in the next layer.
+            A student-run AI assistant for step-by-step explanations of your subjects. Grounding in your notes and syllabus is coming next.
           </p>
-          <div className="actions">
+          <div className="chips">
             <span className="chip">Not official CUSAT</span>
-            <span className="chip">20 messages / day</span>
-            {profile?.programme && <span className="chip">{profile.programme}{profile.semester ? ` · Semester ${profile.semester}` : ""}</span>}
+            <span className="chip">{DAILY_LIMIT} messages a day</span>
+            {profile?.programme && <span className="chip chip-active">{profile.programme}{profile.semester ? ` · Semester ${profile.semester}` : ""}</span>}
           </div>
         </div>
       </section>
@@ -127,85 +139,75 @@ function AIPageContent() {
       <section className="section">
         <div className="shell">
           {signedIn === null ? (
-            <div className="authcard">
-              <h2>Connecting your student session…</h2>
-              <p>Securely checking your account before opening the Study Assistant.</p>
-            </div>
+            <div className="goal-card skeleton chat-card" aria-busy="true" aria-label="Checking your student session"><span className="skeleton-ring" /><span className="skeleton-lines"><i /><i /><i /></span></div>
           ) : signedIn === false ? (
-            <div className="authcard">
+            <div className="authcard" style={{ textAlign: "center" }}>
+              <span className="icon tone-violet" aria-hidden="true" style={{ margin: "0 auto 12px" }}><Sparkles size={22} /></span>
               <h2>Sign in to use the Study Assistant</h2>
-              <p>Your questions are tied to your student account and protected by a daily usage limit.</p>
-              <a className="btn primary" href="/sign-in?next=/ai">Sign in</a>
+              <p>Your questions are tied to your student account and a daily limit keeps it free for everyone.</p>
+              <a className="btn primary" href="/sign-in?next=/ai" style={{ marginTop: 12 }}><LogIn size={17} aria-hidden="true" /> Sign in</a>
             </div>
           ) : (
-            <div className="card" style={{ maxWidth: 980, margin: "0 auto", padding: 0, overflow: "hidden" }}>
-              <div style={{ padding: 20, borderBottom: "1px solid var(--line, #ddd)" }}>
-                <div className="formgrid">
-                  <label>
-                    Subject
-                    <input
-                      className="field"
-                      value={subject}
-                      onChange={(e) => setSubject(e.target.value)}
-                      placeholder="e.g. Probability & Random Variables"
-                    />
-                  </label>
-                </div>
+            <div className="card chat-card">
+              <div className="chat-head">
+                <label>
+                  Subject
+                  <input
+                    className="field"
+                    value={subject}
+                    onChange={(e) => setSubject(e.target.value)}
+                    placeholder="e.g. Probability & Random Variables"
+                  />
+                </label>
+                {remaining !== null && (
+                  <div className="quota">
+                    <span>{remaining} of {DAILY_LIMIT} messages left today</span>
+                    <ProgressBar value={(remaining / DAILY_LIMIT) * 100} label="Messages left today" />
+                  </div>
+                )}
               </div>
 
-              <div style={{ minHeight: 430, maxHeight: "60vh", overflowY: "auto", padding: 20 }}>
+              <div className="chat-log" ref={logRef} aria-live="polite" aria-busy={busy}>
                 {messages.length === 0 ? (
-                  <div style={{ padding: "32px 8px" }}>
-                    <span className="chip">Start with a question</span>
-                    <h2 style={{ marginTop: 12 }}>What are you studying?</h2>
-                    <p>Ask for an explanation, a worked approach, a formula recap, or a quick quiz.</p>
-                    <div className="grid2" style={{ marginTop: 18 }}>
+                  <div className="chat-empty">
+                    <span className="icon tone-violet" aria-hidden="true"><Lightbulb size={22} /></span>
+                    <h2>What are you studying?</h2>
+                    <p className="muted">{subject.trim() ? `Pick a starter for ${subject.trim()}, or type your own question.` : "Add a subject above, then pick a starter or type your own question."}</p>
+                    <div className="starter-grid">
                       {starterPrompts.map((prompt) => (
                         <button
                           key={prompt}
-                          className="card"
+                          className="starter"
                           type="button"
-                          onClick={() => setInput(prompt)}
-                          style={{ textAlign: "left", cursor: "pointer" }}
+                          onClick={() => { setInput(prompt); inputRef.current?.focus(); }}
                         >
-                          {prompt}
+                          <Sparkles size={17} aria-hidden="true" />{prompt}
                         </button>
                       ))}
                     </div>
                   </div>
                 ) : (
-                  <div style={{ display: "grid", gap: 16 }}>
+                  <div className="messages">
                     {messages.map((message, index) => (
-                      <div
-                        key={index}
-                        style={{
-                          justifySelf: message.role === "user" ? "end" : "start",
-                          maxWidth: "85%",
-                          padding: "14px 16px",
-                          borderRadius: 16,
-                          background: message.role === "user" ? "var(--ink, #111)" : "var(--surface, #f5f5f5)",
-                          color: message.role === "user" ? "white" : "inherit",
-                          whiteSpace: "pre-wrap",
-                          lineHeight: 1.6,
-                        }}
-                      >
-                        <small style={{ opacity: 0.65 }}>{message.role === "user" ? "You" : "Study Assistant"}</small>
-                        <div style={{ marginTop: 5 }}>{message.content}</div>
+                      <div key={index} className={`bubble ${message.role === "user" ? "bubble-user" : "bubble-ai"}`}>
+                        <small>{message.role === "user" ? "You" : "Study Assistant"}</small>
+                        {message.content}
                       </div>
                     ))}
-                    {busy && <div className="chip">Thinking…</div>}
+                    {busy && <div className="bubble bubble-ai typing" role="status" aria-label="Study Assistant is writing"><i /><i /><i /></div>}
                   </div>
                 )}
               </div>
 
-              <div style={{ padding: 16, borderTop: "1px solid var(--line, #ddd)" }}>
+              <div className="chat-compose">
                 {image && (
-                  <div className="chip" style={{ marginBottom: 10 }}>
-                    Image attached: {image.name} · <button type="button" onClick={() => setImage(null)}>remove</button>
+                  <div className="chip attachment">
+                    <ImageIcon size={15} aria-hidden="true" /> {image.name}
+                    <button type="button" onClick={() => setImage(null)} aria-label={`Remove attached image ${image.name}`}>Remove</button>
                   </div>
                 )}
-                {error && <div className="notice" style={{ marginBottom: 12 }}><div className="icon" style={{ margin: 0 }}>!</div><div><strong>Could not send</strong><p>{error}</p></div></div>}
-                <div style={{ display: "flex", gap: 10, alignItems: "end" }}>
+                {error && <div className="notice" style={{ marginBottom: 12 }}><NoticeIcon kind="alert" /><div><strong>Could not send</strong><p>{error}</p></div></div>}
+                <div className="chat-row">
                   <input
                     ref={fileRef}
                     type="file"
@@ -213,8 +215,13 @@ function AIPageContent() {
                     hidden
                     onChange={(e) => handleImage(e.target.files?.[0])}
                   />
-                  <button className="btn" type="button" onClick={() => fileRef.current?.click()} disabled={busy}>Photo</button>
+                  <button className="btn icon-btn" type="button" onClick={() => fileRef.current?.click()} disabled={busy} aria-label="Attach a photo of your question" title="Attach a photo">
+                    <Camera size={20} aria-hidden="true" />
+                  </button>
+                  <label htmlFor="ai-question" className="sr-only">Your question</label>
                   <textarea
+                    id="ai-question"
+                    ref={inputRef}
                     className="field"
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
@@ -224,17 +231,15 @@ function AIPageContent() {
                         void send();
                       }
                     }}
-                    placeholder={subject ? `Ask about ${subject}…` : "Select a subject first…"}
+                    placeholder={subject ? `Ask about ${subject}…` : "Add a subject first…"}
                     rows={2}
-                    style={{ flex: 1, resize: "vertical" }}
                   />
-                  <button className="btn primary" type="button" onClick={() => void send()} disabled={busy || !input.trim() || !subject.trim()}>
-                    {busy ? "Sending…" : "Ask AI"}
+                  <button className="btn primary" type="button" onClick={() => void send()} disabled={busy || !input.trim() || !subject.trim()} aria-busy={busy}>
+                    {busy ? "Sending" : <><SendHorizontal size={17} aria-hidden="true" /><span className="send-label">Ask</span></>}
                   </button>
                 </div>
-                <div style={{ display: "flex", justifyContent: "space-between", gap: 12, marginTop: 10, fontSize: 12, opacity: 0.7 }}>
-                  <span>Do not share passwords, contact details or other sensitive information.</span>
-                  {remaining !== null && <span>{remaining} messages left today</span>}
+                <div className="chat-foot">
+                  <span>Enter to send, Shift + Enter for a new line. Don&apos;t share passwords or contact details.</span>
                 </div>
               </div>
             </div>
@@ -245,10 +250,9 @@ function AIPageContent() {
   );
 }
 
-
 export default function AIPage() {
   return (
-    <Suspense fallback={<PageShell><section className="section"><div className="shell"><div className="card">Loading Study Assistant…</div></div></section></PageShell>}>
+    <Suspense fallback={<PageShell><section className="section"><div className="shell"><div className="card" role="status">Loading Study Assistant…</div></div></section></PageShell>}>
       <AIPageContent />
     </Suspense>
   );

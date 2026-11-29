@@ -1,23 +1,24 @@
+import FeatureIcon, { type FeatureName } from "@/app/components/FeatureIcon";
 import PageShell from "../components/PageShell";
 import { ErrorState } from "../components/States";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
-const SECTIONS: [title: string, kind: string, href: string, icon: string][] = [
-  ["Abhimanyu Learning Space", "Academic resources", "/resources", "▦"],
-  ["Question papers and notes", "Academic resources", "/resources/browse", "⌁"],
-  ["Study AI", "Ask questions about your subjects", "/ai", "✦"],
-  ["Scholarships", "Opportunities", "/scholarships", "₹"],
-  ["Opportunities", "Internships, jobs and fellowships", "/opportunities", "↗"],
-  ["Aashraya", "Blood donation support", "/aashraya", "♥"],
-  ["Sahayi", "Scribe and accessibility support", "/sahayi", "+"],
-  ["Samskara", "Cultural events, competitions, magazine", "/samskara", "★"],
-  ["Student Support", "Helpdesk, grievances and issues", "/support", "?"],
-  ["Hostel helpdesk", "Hostels for boys and girls", "/support/helpdesk/hostels", "⌂"],
-  ["Student Dashboard", "Your requests and notifications", "/dashboard", "⌂"],
-  ["Student Profile", "Academic details and preferences", "/profile", "○"],
-  ["Updates", "Announcements and organisational posts", "/updates", "•"],
+const SECTIONS: [title: string, kind: string, href: string, icon: FeatureName][] = [
+  ["Abhimanyu Learning Space", "Academic resources", "/resources", "learn"],
+  ["Question papers and notes", "Academic resources", "/resources/browse", "papers"],
+  ["Study AI", "Ask questions about your subjects", "/ai", "ai"],
+  ["Scholarships", "Opportunities", "/scholarships", "scholarship"],
+  ["Opportunities", "Internships, jobs and fellowships", "/opportunities", "opportunities"],
+  ["Aashraya", "Blood donation support", "/aashraya", "blood"],
+  ["Sahayi", "Scribe and accessibility support", "/sahayi", "scribe"],
+  ["Samskara", "Cultural events, competitions, magazine", "/samskara", "culture"],
+  ["Student Support", "Helpdesk, grievances and issues", "/support", "support"],
+  ["Hostel helpdesk", "Hostels for boys and girls", "/support/helpdesk/hostels", "hostel"],
+  ["Student Dashboard", "Your requests and notifications", "/dashboard", "dashboard"],
+  ["Student Profile", "Academic details and preferences", "/profile", "profile"],
+  ["Updates", "Announcements and organisational posts", "/updates", "updates"],
 ];
 
 // Escape PostgREST pattern and filter syntax in user input.
@@ -58,7 +59,7 @@ export default async function Search({ searchParams }: { searchParams: Promise<R
       {opportunities.length > 0 && <><h2 style={{ marginTop: 28 }}>Opportunities</h2><ul className="list card" style={{ marginTop: 12 }}>{opportunities.map((o) => <li className="listitem" key={o.id}><a className="text-link" href={`/opportunities/browse?q=${encodeURIComponent(o.title)}`}>{o.title}</a><small>{o.organisation ?? o.category}</small></li>)}</ul></>}
       {sections.length > 0 ? <>
         {term && <h2 style={{ marginTop: 28 }}>Sections</h2>}
-        <div className="grid2" style={{ marginTop: 14 }}>{sections.map((x) => <a className="card" href={x[2]} key={x[2]}><div className="icon" aria-hidden="true">{x[3]}</div><h3>{x[0]}</h3><p>{x[1]}</p></a>)}</div>
+        <div className="grid2" style={{ marginTop: 14 }}>{sections.map((x) => <a className="card" href={x[2]} key={x[2]}><FeatureIcon name={x[3]} /><h3>{x[0]}</h3><p>{x[1]}</p></a>)}</div>
       </> : total === 0 && <div className="empty" style={{ marginTop: 18 }} role="status"><strong>No results</strong><p>Try “blood”, “notes”, “support”, “events” or “scholarship”.</p></div>}
     </div></section>
   </PageShell>;

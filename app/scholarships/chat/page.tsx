@@ -1,3 +1,4 @@
+import FeatureIcon from "@/app/components/FeatureIcon";
 import PageShell from "../../components/PageShell";
 import TicketForm from "../../support/helpdesk/TicketForm";
 
@@ -9,7 +10,7 @@ export default function ScholarshipChat() {
       <div className="actions"><a className="btn" href="/ai?subject=Scholarships">Ask Study AI instead</a><a className="btn" href="/scholarships">Browse scholarships</a></div>
     </div></section>
     <section className="form-section"><div className="shell"><div className="form-card">
-      <div className="form-card-head"><div className="form-card-icon" aria-hidden="true">₹</div><div><small>Private question</small><h2>Your scholarship question</h2><p>A volunteer replies through your helpdesk ticket.</p></div></div>
+      <div className="form-card-head"><FeatureIcon name="scholarship" className="form-card-icon" /><div><small>Private question</small><h2>Your scholarship question</h2><p>A volunteer replies through your helpdesk ticket.</p></div></div>
       <TicketForm category="scholarship" subjectField="scholarship" subjectPrefix="Scholarship question" submitLabel="Send question" fields={[
         { name: "scholarship", label: "Scholarship name", required: true, placeholder: "e.g. e-Grantz, NSP, university merit scholarship" },
         { name: "question", label: "Your question", type: "textarea", required: true, placeholder: "Eligibility, documents, deadlines, application steps…" },

@@ -1,4 +1,5 @@
 "use client";
+import { NoticeIcon } from "@/app/components/FeatureIcon";
 
 import { FormEvent, useState } from "react";
 import AcademicSelectors from "../components/AcademicSelectors";
@@ -77,8 +78,8 @@ export default function ScholarshipForm() {
       <label className="full">Details<textarea name="description" rows={4} required maxLength={5000} /></label>
       <label className="full">Official source / application link<input name="applyUrl" type="url" required placeholder="https://…" /></label>
       <div className="full"><Turnstile key={captchaKey} onToken={setToken} action="scholarship_submit" /></div>
-      {error && <div className="full notice"><div className="icon" style={{ margin: 0 }}>!</div><div><strong>Could not submit</strong><p>{error}</p></div></div>}
-      <div className="full"><button className="btn primary" disabled={busy}>{busy ? "Submitting…" : "Submit scholarship for verification"}</button><small style={{ display: "block", marginTop: 8, opacity: 0.65 }}>You need to be signed in to submit.</small></div>
+      {error && <div className="full notice"><NoticeIcon kind="alert" /><div><strong>Could not submit</strong><p>{error}</p></div></div>}
+      <div className="full"><button className="btn primary" disabled={busy} aria-busy={busy}>{busy ? "Submitting…" : "Submit scholarship for verification"}</button><small style={{ display: "block", marginTop: 8, opacity: 0.65 }}>You need to be signed in to submit.</small></div>
     </form>
   );
 }

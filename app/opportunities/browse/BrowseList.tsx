@@ -50,7 +50,7 @@ export default function BrowseList({ rows, initialCategory, initialQuery }: Prop
             <td>{r.organisation}</td>
             <td>{formatDeadline(r.deadline)}</td>
             <td><span className="status" style={status.soon ? { background: "#fff1ec", color: "var(--red)" } : undefined}>{status.label}</span></td>
-            <td>{link ? <a className="btn" href={link} target="_blank" rel="noopener noreferrer nofollow">Apply ↗</a> : <span className="chip">Link pending</span>}</td>
+            <td>{link ? <a className="btn" href={link} target="_blank" rel="noopener noreferrer nofollow">Apply<span aria-hidden="true"> ↗</span><span className="sr-only"> (opens in a new tab)</span></a> : <span className="chip">Link pending</span>}</td>
           </tr>;
         })}</tbody>
       </table></div>}

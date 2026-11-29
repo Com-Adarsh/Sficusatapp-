@@ -1,4 +1,5 @@
 "use client";
+import FeatureIcon from "@/app/components/FeatureIcon";
 import PageShell from "../../components/PageShell";
 import AcademicSelectors from "../../components/AcademicSelectors";
 import { useState, type FormEvent } from "react";
@@ -49,7 +50,7 @@ export default function Request() {
           <div className="eyebrow">Sahayi · Request Support</div>
           <h1>Request a <em>scribe.</em></h1>
           <p>Share only the information needed to coordinate exam support. Your accessibility information stays private and is used only for matching.</p>
-          <div className="form-hero-meta"><span>◎ Privacy first</span><span>◎ Coordinator matching</span><span>◎ Exam support</span></div>
+          <div className="form-hero-meta"><span>Privacy first</span><span>Coordinator matching</span><span>Exam support</span></div>
         </div>
       </section>
 
@@ -58,7 +59,7 @@ export default function Request() {
           <div className="shell form-layout">
             <div className="form-card">
               <div className="form-card-head">
-                <div className="form-card-icon">✎</div>
+                <FeatureIcon name="scribe" className="form-card-icon" />
                 <div>
                   <small>Step 1 · Exam details</small>
                   <h2>Tell us about the exam</h2>
@@ -107,7 +108,7 @@ export default function Request() {
                 </div>
                 <div className="form-actions">
                   <div className="form-note"><strong>Privacy first</strong><span>You need to be signed in. Share only the minimum information required.</span></div>
-                  <button className="btn primary" disabled={busy}>{busy ? "Submitting…" : "Submit support request"}</button>
+                  <button className="btn primary" disabled={busy} aria-busy={busy}>{busy ? "Submitting…" : "Submit support request"}</button>
                 </div>
                 {error && <FormMessage kind="error">{error}</FormMessage>}
               </form>

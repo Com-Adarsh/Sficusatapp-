@@ -1,3 +1,4 @@
+import { NoticeIcon } from "@/app/components/FeatureIcon";
 import PageShell from "../../components/PageShell";
 import BrowseList from "./BrowseList";
 import { listPublishedResources } from "@/lib/resources-server";
@@ -12,7 +13,7 @@ export default async function Browse({ searchParams }: { searchParams: Promise<R
     <section className="hero compact"><div className="shell">
       <div className="eyebrow">Abhimanyu Learning Space</div>
       <h1>Browse <em>course resources.</em></h1>
-      <p>Organised department → programme → year → semester → course, so students can find the right material quickly.</p>
+      <p>Filter by department, programme, year, semester and type to find the right material quickly.</p>
       <div className="actions"><a className="btn primary" href="/resources/upload">Upload a resource</a></div>
     </div></section>
 
@@ -22,7 +23,7 @@ export default async function Browse({ searchParams }: { searchParams: Promise<R
         : <BrowseList rows={rows} initialType={parseResourceType(params.type) ?? "all"} initialQuery={typeof params.q === "string" ? params.q : ""} />}
 
       <div className="notice" style={{ marginTop: 18 }}>
-        <div className="icon" style={{ margin: 0 }}>i</div>
+        <NoticeIcon kind="info" />
         <div>
           <strong>Programme catalogue synced for CAT 2026</strong>
           <p>The filters use the official CUSAT 2026 department and programme catalogue. Resource records themselves remain subject to moderation.</p>

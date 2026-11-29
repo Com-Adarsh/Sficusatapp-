@@ -1,4 +1,6 @@
 "use client";
+import { SuccessMark } from "@/app/components/Celebrate";
+import FeatureIcon, { NoticeIcon } from "@/app/components/FeatureIcon";
 import PageShell from "../../components/PageShell";
 import ModuleLogo from "../../components/ModuleLogo";
 import AcademicSelectors from "../../components/AcademicSelectors";
@@ -53,14 +55,14 @@ export default function SubmitOpportunity() {
           <div className="module-brand-row"><ModuleLogo type="scholarx" size="md" /><div className="eyebrow">SCHOLARX · Verified Opportunity Submission</div></div>
           <h1>Add a <em>job or internship.</em></h1>
           <p>Help students discover verified opportunities. Every submission goes through moderation before it becomes public.</p>
-          <div className="form-hero-meta"><span>✓ Verified contributor access</span><span>✓ Moderator review</span><span>✓ Official link required</span></div>
+          <div className="form-hero-meta"><span>Verified contributor access</span><span>Moderator review</span><span>Official link required</span></div>
         </div>
       </section>
 
       {s ? (
         <div className="shell">
           <div className="form-success">
-            <div className="form-success-icon">✓</div>
+            <SuccessMark />
             <h2>Submitted for <em>verification.</em></h2>
             <p>Your opportunity is now in the moderation queue. It will appear in SCHOLARX once a moderator verifies and publishes it.</p>
             <div className="actions"><a className="btn primary" href="/opportunities">Back to SCHOLARX</a><button className="btn" onClick={() => setS(false)}>Submit another</button></div>
@@ -71,7 +73,7 @@ export default function SubmitOpportunity() {
           <div className="shell form-layout">
             <div className="form-card">
               <div className="form-card-head">
-                <div className="form-card-icon">✦</div>
+                <FeatureIcon name="internship" className="form-card-icon" />
                 <div><small>Step 1 · Opportunity details</small><h2>Make the opportunity clear</h2><p>Give students the information they need to decide whether to apply.</p></div>
               </div>
               <form className="polished-form" onSubmit={submit}>
@@ -103,8 +105,8 @@ export default function SubmitOpportunity() {
                   <label className="polished-field full"><span>Official application link <b>*</b></span><input name="applyUrl" type="url" required placeholder="https://..." /></label>
                   <div className="polished-field full"><Turnstile key={captchaKey} onToken={setToken} action="opportunity_submit" /></div>
                 </div>
-                {error && <div className="notice" style={{ marginTop: 12 }}><div className="icon" style={{ margin: 0 }}>!</div><div><strong>Could not submit</strong><p>{error}</p></div></div>}
-                <div className="form-actions"><div className="form-note"><strong>✓</strong><span>Sign in required. Only verified opportunities are published.</span></div><button className="btn primary" disabled={busy}>{busy ? "Submitting…" : "Submit for moderation →"}</button></div>
+                {error && <div className="notice" style={{ marginTop: 12 }}><NoticeIcon kind="alert" /><div><strong>Could not submit</strong><p>{error}</p></div></div>}
+                <div className="form-actions"><div className="form-note"><strong>Moderated</strong><span>Sign in required. Only verified opportunities are published.</span></div><button className="btn primary" disabled={busy} aria-busy={busy}>{busy ? "Submitting…" : "Submit for moderation →"}</button></div>
               </form>
             </div>
             <aside className="form-aside"><div className="form-aside-card"><div className="form-aside-number">PUBLISHING CHECK</div><h3>Keep it verifiable.</h3><p>Use an official organisation or application link. Moderators will review the submission before publication.</p><div className="form-aside-list"><div><i>1</i> Add accurate details</div><div><i>2</i> Include official link</div><div><i>3</i> Wait for moderation</div></div></div></aside>

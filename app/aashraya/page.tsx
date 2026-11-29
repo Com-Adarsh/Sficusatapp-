@@ -1,22 +1,59 @@
 import PageShell from "../components/PageShell";
+import FeatureIcon, { type FeatureName } from "../components/FeatureIcon";
+import { ArrowUpRight, Phone } from "lucide-react";
 
-const actions=[
- ["Request Blood","Submit group, units, hospital, district, urgency and needed-by details privately.","/aashraya/request","♥"],
- ["Track Request","See the coordination stage of every request you have submitted.","/aashraya/request/status","↗"],
- ["Donor Network","Register availability and contact preferences. Personal contact details stay private.","/aashraya/donor","+"],
- ["Donation Camps","Discover upcoming campus donation drives and registration information.","/aashraya/camps","▣"]
+const actions: [title: string, description: string, href: string, icon: FeatureName][] = [
+  ["Request blood", "Share blood group, units, hospital, district, urgency and when it is needed. Kept private.", "/aashraya/request", "blood"],
+  ["Track my requests", "See which coordination stage each of your requests has reached.", "/aashraya/request/status", "track"],
+  ["Become a donor", "Register your availability and how you prefer to be contacted. Your details stay private.", "/aashraya/donor", "donor"],
+  ["Donation camps", "Find upcoming campus blood donation drives and how to register.", "/aashraya/camps", "camp"],
 ];
 
-export default function Aashraya(){return <PageShell>
- <section className="hero compact"><div className="shell">
-   <div style={{display:"flex",alignItems:"center",gap:16,marginBottom:18}}>
-    <img src="/logos/aashraya.jpg" alt="Aashraya Blood Donation Cell logo" style={{width:76,height:76,objectFit:"contain",borderRadius:18,background:"white",padding:6,boxShadow:"0 8px 24px rgba(0,0,0,.10)"}} />
-    <div><div className="eyebrow"><i className="dot"/> Aashraya · SFI CUSAT Blood Donation Cell</div><div style={{fontSize:13,opacity:.72,marginTop:6}}>A student-to-student blood support initiative</div></div>
-   </div>
-   <h1>Blood support, <em>when students need it.</em></h1><p>A privacy-conscious volunteer network connecting eligible donors with students who need blood through coordinator-led matching.</p><div className="actions"><a className="btn primary" href="/aashraya/request">Request Blood</a><a className="btn" href="/aashraya/donor">Become a Donor</a></div>
- </div></section>
- <section className="section"><div className="shell grid4">{actions.map(([t,d,h,i])=><a className="card initiative a" href={h} key={t}><div className="icon">{i}</div><h3>{t}</h3><p>{d}</p><div className="chips"><span className="chip">Open →</span></div></a>)}</div></section>
- <section className="section"><div className="shell"><div className="notice"><div className="icon" style={{margin:0}}>!</div><div><strong>Important</strong><p>Aashraya is a volunteer network, not a medical service or blood bank. For emergencies, contact 112 or the relevant hospital blood bank. Medical eligibility and transfusion decisions remain with qualified professionals.</p></div></div></div></section>
- <section className="section"><div className="shell"><div className="card"><span className="chip">Coordinator workspace</span><h3 style={{marginTop:12}}>Review requests and coordinate matches</h3><p>Authorised coordinators will use a separate workspace for verification, donor consent and fulfilment tracking.</p><a className="btn" href="/coordinator">Coordinator sign-in →</a></div></div></section>
- </PageShell>;
+export default function Aashraya() {
+  return (
+    <PageShell>
+      <section className="hero compact">
+        <div className="shell">
+          <div className="module-brand-row">
+            <img className="module-logo-img" src="/logos/aashraya.jpg" alt="Aashraya Blood Donation Cell logo" />
+            <div className="eyebrow"><i className="dot" /> Aashraya · SFI CUSAT Blood Donation Cell</div>
+          </div>
+          <h1>Blood support, <em>when students need it.</em></h1>
+          <p>A student volunteer network that connects eligible donors with students who need blood. Coordinators handle every match, and contact details stay private.</p>
+          <div className="actions"><a className="btn primary" href="/aashraya/request">Request blood</a><a className="btn" href="/aashraya/donor">Become a donor</a></div>
+        </div>
+      </section>
+      <section className="section">
+        <div className="shell">
+          <div className="notice">
+            <span className="icon tone-red" aria-hidden="true"><Phone size={20} /></span>
+            <div><strong>In an emergency, call 112 first</strong><p>Aashraya is a volunteer network, not a medical service or blood bank. Contact 112 or the hospital blood bank directly. Medical eligibility and transfusion decisions stay with qualified professionals.</p></div>
+          </div>
+        </div>
+      </section>
+      <section className="section">
+        <div className="shell grid4">
+          {actions.map(([t, d, h, i]) => (
+            <a className="card tone-red" href={h} key={t}>
+              <FeatureIcon name={i} />
+              <h3>{t}</h3>
+              <p>{d}</p>
+              <span className="card-go">Open <ArrowUpRight size={16} aria-hidden="true" /></span>
+            </a>
+          ))}
+        </div>
+      </section>
+      <section className="section">
+        <div className="shell">
+          <details className="disclosure">
+            <summary>Coordinator workspace</summary>
+            <div className="disclosure-body">
+              <p>Authorised coordinators verify requests, confirm donor consent and track fulfilment in a separate workspace.</p>
+              <a className="btn" href="/coordinator">Coordinator sign-in</a>
+            </div>
+          </details>
+        </div>
+      </section>
+    </PageShell>
+  );
 }

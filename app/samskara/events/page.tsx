@@ -27,7 +27,7 @@ export default async function Events() {
                 <h3 style={{ marginTop: 12 }}>{e.title}</h3>
                 <p><strong><time dateTime={e.starts_at}>{formatDate(e.starts_at, true)}</time></strong>{e.venue ? ` · ${e.venue}` : ""}</p>
                 {e.description && <p style={{ marginTop: 8 }}>{e.description}</p>}
-                {e.registration_url && <div className="actions"><a className="btn primary" href={e.registration_url} target="_blank" rel="noopener noreferrer">Register ↗</a></div>}
+                {e.registration_url && <div className="actions"><a className="btn primary" href={e.registration_url} target="_blank" rel="noopener noreferrer">Register<span aria-hidden="true"> ↗</span><span className="sr-only"> (opens in a new tab)</span></a></div>}
               </article>))}
             </div>}
         {past.length > 0 && <>

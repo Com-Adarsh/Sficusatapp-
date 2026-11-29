@@ -1,4 +1,6 @@
 "use client";
+import { SuccessMark } from "@/app/components/Celebrate";
+import FeatureIcon from "@/app/components/FeatureIcon";
 import PageShell from "../../components/PageShell";
 import AcademicSelectors from "../../components/AcademicSelectors";
 import { useState, type FormEvent } from "react";
@@ -44,14 +46,14 @@ export default function Volunteer() {
           <div className="eyebrow">Sahayi · Volunteer</div>
           <h1>Become a <em>scribe.</em></h1>
           <p>Register your academic strengths, languages and availability for coordinator review.</p>
-          <div className="form-hero-meta"><span>✦ Flexible availability</span><span>✦ Coordinator review</span><span>✦ Student support</span></div>
+          <div className="form-hero-meta"><span>Flexible availability</span><span>Coordinator review</span><span>Student support</span></div>
         </div>
       </section>
 
       {s ? (
         <div className="shell">
           <div className="form-success">
-            <div className="form-success-icon">✓</div>
+            <SuccessMark />
             <h2>Volunteer application <em>recorded.</em></h2>
             <p>Your application is saved and pending review by a Sahayi coordinator. Proposed assignments will appear on your assignments page.</p>
             <div className="actions">
@@ -64,7 +66,7 @@ export default function Volunteer() {
           <div className="shell form-layout">
             <div className="form-card">
               <div className="form-card-head">
-                <div className="form-card-icon">✦</div>
+                <FeatureIcon name="volunteer" className="form-card-icon" />
                 <div>
                   <small>Step 1 · Volunteer profile</small>
                   <h2>Tell us how you can help</h2>
@@ -101,7 +103,7 @@ export default function Volunteer() {
                 </div>
                 <div className="form-actions">
                   <div className="form-note"><strong>✓</strong><span>Your details are reviewed by the Sahayi coordinator before assignment.</span></div>
-                  <button className="btn primary" disabled={busy}>{busy ? "Submitting…" : "Apply as volunteer"}</button>
+                  <button className="btn primary" disabled={busy} aria-busy={busy}>{busy ? "Submitting…" : "Apply as volunteer"}</button>
                 </div>
                 {error && <FormMessage kind="error">{error}</FormMessage>}
               </form>

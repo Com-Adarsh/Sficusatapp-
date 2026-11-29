@@ -1,21 +1,19 @@
-import type { Metadata } from "next";
-import { pageMetadata } from "@/lib/seo";
 import PageShell from "./components/PageShell";
-import ModuleLogo from "./components/ModuleLogo";
-import { ArrowRight, BookOpen, BriefcaseBusiness, LifeBuoy, Search, Sparkles, Droplets, Accessibility, Palette, Bell, UserRound } from "lucide-react";
-import type { ReactNode } from "react";
+import IntentTabs from "./components/IntentTabs";
+import FeatureIcon, { type FeatureName } from "./components/FeatureIcon";
+import { ArrowRight, ArrowUpRight, Info, Search, Sparkles, UserRound } from "lucide-react";
 
-const services: Array<{title:string; description:string; href:string; icon:ReactNode; tone:string}> = [
-  { title:"Learn", description:"Notes, PYQs, syllabus and verified academic resources.", href:"/resources", icon:<BookOpen size={21} />, tone:"blue" },
-  { title:"Study AI", description:"Ask questions, understand concepts and study with context.", href:"/ai", icon:<Sparkles size={21} />, tone:"violet" },
-  { title:"Support", description:"Academic, hostel and student support in one place.", href:"/support", icon:<LifeBuoy size={21} />, tone:"green" },
-  { title:"Explore", description:"Scholarships, internships, jobs and opportunities.", href:"/opportunities", icon:<BriefcaseBusiness size={21} />, tone:"amber" },
+const services: Array<{ title: string; description: string; href: string; icon: FeatureName; tone: string }> = [
+  { title: "Learn", description: "Notes, question papers, syllabus and verified academic updates.", href: "/resources", icon: "learn", tone: "indigo" },
+  { title: "Study AI", description: "Ask a question and get a step-by-step explanation.", href: "/ai", icon: "ai", tone: "violet" },
+  { title: "Support", description: "Helpdesk, grievances, hostels and student issues.", href: "/support", icon: "support", tone: "teal" },
+  { title: "Opportunities", description: "Scholarships, internships, jobs and fellowships.", href: "/opportunities", icon: "opportunities", tone: "amber" },
 ];
 
-const initiatives = [
-  { name:"Aashraya", title:"Blood donation", description:"Request blood, register as a donor or find support.", href:"/aashraya", icon:<Droplets size={21} />, tone:"red" },
-  { name:"Sahayi", title:"Accessibility", description:"Request a scribe or join the volunteer network.", href:"/sahayi", icon:<Accessibility size={21} />, tone:"teal" },
-  { name:"Samskara", title:"Culture & creativity", description:"Discover events, competitions, magazine and volunteers.", href:"/samskara", icon:<Palette size={21} />, tone:"purple" },
+const initiatives: Array<{ name: string; title: string; description: string; href: string; icon: FeatureName; tone: string }> = [
+  { name: "Aashraya", title: "Blood donation", description: "Request blood, register as a donor or find a campus camp.", href: "/aashraya", icon: "blood", tone: "red" },
+  { name: "Sahayi", title: "Exam accessibility", description: "Request a scribe or join the volunteer network.", href: "/sahayi", icon: "scribe", tone: "sky" },
+  { name: "Samskara", title: "Culture and creativity", description: "Events, competitions, the magazine and volunteers.", href: "/samskara", icon: "culture", tone: "magenta" },
 ];
 
 export default function Home() {
@@ -25,75 +23,78 @@ export default function Home() {
         <div className="shell">
           <div className="pro-welcome-row">
             <div>
-              <span className="pro-kicker"><span className="pro-status-dot" /> Student-run platform</span>
-              <h1>Everything you need for <em>CUSAT.</em></h1>
-              <p>Study smarter, get support, discover opportunities and access student initiatives from one place.</p>
+              <span className="pro-kicker"><span className="pro-status-dot" aria-hidden="true" /> Run by students, for students</span>
+              <h1>Everything you need at <em>CUSAT.</em></h1>
+              <p>Find notes, get help, apply for opportunities and join campus initiatives, all from one place.</p>
             </div>
             <a className="pro-avatar-link" href="/dashboard" aria-label="Open your dashboard"><span className="pro-avatar"><UserRound size={20} aria-hidden="true" /></span></a>
           </div>
 
-          <a className="pro-search" href="/search">
-            <Search size={19} aria-hidden="true" />
-            <span>Search notes, services, opportunities…</span>
-            
-          </a>
-
-          <div className="pro-quick-strip">
-            <a href="/ai"><Sparkles size={17} /><span>Ask AI</span></a>
-            <a href="/resources"><BookOpen size={17} /><span>Find notes</span></a>
-            <a href="/aashraya/request"><Droplets size={17} /><span>Need blood</span></a>
-            <a href="/support"><LifeBuoy size={17} /><span>Get help</span></a>
-          </div>
+          <form className="pro-search" action="/search" role="search">
+            <Search size={20} aria-hidden="true" />
+            <label htmlFor="home-search" className="sr-only">Search notes, services and opportunities</label>
+            <input id="home-search" name="q" placeholder="Search notes, hostels, scholarships…" autoComplete="off" />
+            <button type="submit" aria-label="Search"><ArrowRight size={18} aria-hidden="true" /></button>
+          </form>
         </div>
       </section>
 
       <div className="shell pro-main">
-        <section className="pro-section">
+        <section className="pro-section" aria-labelledby="intent-heading" style={{ paddingTop: 0 }}>
           <div className="pro-section-head">
-            <div><span className="pro-overline">Core services</span><h2>What do you need?</h2></div>
-            <a href="/search">View all <ArrowRight size={15} /></a>
+            <h2 id="intent-heading">What do you need today?</h2>
+          </div>
+          <IntentTabs />
+        </section>
+
+        <section className="pro-section" aria-labelledby="services-heading">
+          <div className="pro-section-head">
+            <h2 id="services-heading">Core services</h2>
+            <a href="/search">See everything <ArrowRight size={15} aria-hidden="true" /></a>
           </div>
           <div className="pro-service-grid">
             {services.map((service) => (
-              <a className={`pro-service-card pro-tone-${service.tone}`} href={service.href} key={service.title}>
-                <span className="pro-service-icon">{service.icon}</span>
-                <div><h3>{service.title}</h3><p>{service.description}</p></div>
-                <span className="pro-card-arrow"><ArrowRight size={16} /></span>
+              <a className={`pro-service-card tone-${service.tone}`} href={service.href} key={service.title}>
+                <FeatureIcon name={service.icon} className="pro-service-icon" />
+                <h3>{service.title}</h3>
+                <p>{service.description}</p>
+                <span className="pro-card-arrow" aria-hidden="true"><ArrowUpRight size={18} /></span>
               </a>
             ))}
           </div>
         </section>
 
-        <section className="pro-feature-card">
+        <section className="pro-feature-card" aria-labelledby="profile-heading">
           <div className="pro-feature-copy">
-            <span className="pro-overline">Study smarter</span>
-            <h2>Your academic context, connected.</h2>
-            <p>Save your CUSAT department, programme and semester once. Resources, AI and future student services can use that context automatically.</p>
+            <span className="pro-overline">Two minutes, once</span>
+            <h2 id="profile-heading">Tell us your programme and semester.</h2>
+            <p>Resources and Study AI then start from your department, programme and semester, so you spend less time filtering.</p>
             <div className="pro-feature-actions">
-              <a className="pro-button pro-button-primary" href="/profile">Set up profile <ArrowRight size={16}/></a>
+              <a className="pro-button pro-button-primary" href="/profile">Set up my profile <ArrowRight size={16} aria-hidden="true" /></a>
               <a className="pro-button pro-button-light" href="/resources">Browse resources</a>
             </div>
           </div>
-          <div className="pro-feature-art" aria-hidden="true"><Sparkles size={54}/><span>Academic<br/>workspace</span></div>
+          <div className="pro-feature-art" aria-hidden="true"><Sparkles size={48} /><span>Your semester,<br />your shortcuts</span></div>
         </section>
 
-        <section className="pro-section">
+        <section className="pro-section" aria-labelledby="initiatives-heading">
           <div className="pro-section-head">
-            <div><span className="pro-overline">Student life</span><h2>Built around students</h2></div>
+            <h2 id="initiatives-heading">Student initiatives</h2>
           </div>
           <div className="pro-initiative-grid">
             {initiatives.map((item) => (
-              <a className={`pro-initiative-card pro-init-${item.tone}`} href={item.href} key={item.name}>
-                <div className="pro-initiative-top"><span className="pro-service-icon">{item.icon}</span><ArrowRight size={17}/></div>
+              <a className={`pro-initiative-card tone-${item.tone}`} href={item.href} key={item.name}>
+                <div className="pro-initiative-top"><FeatureIcon name={item.icon} className="pro-service-icon" /><ArrowUpRight size={18} aria-hidden="true" /></div>
                 <span className="pro-initiative-label">{item.name}</span>
-                <h3>{item.title}</h3><p>{item.description}</p>
+                <h3>{item.title}</h3>
+                <p>{item.description}</p>
               </a>
             ))}
           </div>
         </section>
 
         <section className="pro-trust">
-          <div className="pro-trust-icon"><Bell size={19}/></div>
+          <span className="pro-trust-icon" aria-hidden="true"><Info size={20} /></span>
           <div><strong>Student-run, not an official CUSAT website.</strong><p>SFI CUSAT maintains this platform for student services and initiatives. Official university decisions and notices remain with CUSAT.</p></div>
         </section>
       </div>
