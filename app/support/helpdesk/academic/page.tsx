@@ -54,7 +54,7 @@ export default function Academic() {
               Open CBT Examination Platform →
             </a>
             <a className="btn" href="/attendance">My attendance</a>
-            {access.isAdmin && <a className="btn" href="/admin/roles">Manage coordinators</a>}
+            {access.isSuperAdmin && <a className="btn" href="/admin/moderators">Manage coordinators and moderators</a>}
           </div>
         </div>
       </section>
@@ -109,7 +109,7 @@ export default function Academic() {
               ).length;
 
               const entry = info[department.id];
-              const mine = access.isAdmin || access.departments.includes(department.id);
+              const mine = access.isAdmin || access.departments.includes(department.id) || access.moderatedDepartments.includes(department.id);
 
               return (
                 <article className="card" key={department.id}>
@@ -125,6 +125,7 @@ export default function Academic() {
                       : entry ? <span className="chip chip-verified">Coordinator info added</span>
                       : <span className="chip">No coordinator info yet</span>}
                     {access.departments.includes(department.id) && <span className="chip chip-active">You coordinate this</span>}
+                    {access.moderatedDepartments.includes(department.id) && <span className="chip chip-active">You moderate this</span>}
                   </div>
                   <div className="actions">
                     <a className="btn" href={`/support/helpdesk/academic/departments/${department.id}`}>
@@ -142,9 +143,9 @@ export default function Academic() {
             <div>
               <strong>Who can edit department pages</strong>
               <p>
-                Each department page is written by the coordinator an admin has
+                Each department page is written by the coordinator a superadmin has
                 assigned to that department. Everyone can read it, but only that
-                coordinator (or an admin) can add or change it.
+                coordinator, that department's Academic Helpdesk moderators, or an admin can add or change it.
               </p>
               <p>
                 Are you a department coordinator without access yet?{" "}
@@ -169,7 +170,7 @@ export default function Academic() {
                   <h2>Request coordinator access</h2>
                   <p>
                     Tell the SFI CUSAT team which department you coordinate. An
-                    admin verifies you and assigns you to that department, then
+                    superadmin verifies you and assigns you to that department, then
                     you can edit its page directly.
                   </p>
                 </div>

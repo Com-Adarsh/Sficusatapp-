@@ -26,11 +26,13 @@ export default async function Admin() {
         return q.href ? <a className="card" href={q.href} key={q.table}>{body}</a> : <div className="card" key={q.table}>{body}</div>;
       })}</div>
       <div className="grid3" style={{ marginTop: 18 }}>
-        <a className="card" href="/admin/roles"><span className="chip">Admins only</span><h3 style={{ marginTop: 12 }}>Coordinators &amp; moderators</h3><p>Assign department coordinators and Samskara moderators.</p></a>
+        <a className="card" href="/admin/moderators"><span className="chip">Superadmins only</span><h3 style={{ marginTop: 12 }}>Moderators by area</h3><p>Assign, change or remove moderators and department coordinators, and read the audit log.</p></a>
         <a className="card" href="/samskara/moderate"><span className="chip">Samskara moderators</span><h3 style={{ marginTop: 12 }}>Review Samskara media</h3><p>Approve or reject student photos and videos.</p></a>
         <a className="card" href="/samskara/events/manage"><span className="chip">Samskara moderators</span><h3 style={{ marginTop: 12 }}>Manage Samskara events</h3><p>Create, publish and remove events.</p></a>
+        <a className="card" href="/resources/moderate"><span className="chip">Resource moderators</span><h3 style={{ marginTop: 12 }}>Review uploaded resources</h3><p>Publish or reject notes, question papers and syllabi.</p></a>
+        <a className="card" href="/opportunities/moderate"><span className="chip">Opportunity moderators</span><h3 style={{ marginTop: 12 }}>Review opportunities</h3><p>Publish or remove student-submitted listings.</p></a>
       </div>
-      <div className="notice" style={{ marginTop: 18 }}><NoticeIcon kind="info" /><div><strong>Resource, opportunity and content moderation</strong><p>Pending resources, opportunities, events and announcements are published from the Supabase dashboard for now. The database does not yet give moderators a read policy for other people&apos;s drafts, so no counts are shown for them here.</p></div></div>
+      <div className="notice" style={{ marginTop: 18 }}><NoticeIcon kind="info" /><div><strong>Each queue needs its own assignment</strong><p>Resource, opportunity, Samskara and CBT moderators are assigned per area by a superadmin. A queue only opens for the people assigned to it (and superadmins); the database refuses everyone else, even direct requests.</p></div></div>
     </div></section>
   </PageShell>;
 }
