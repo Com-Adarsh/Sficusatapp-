@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { authCallbackUrl } from "@/lib/auth/redirect";
-import Turnstile, { turnstileRequired } from "../components/Turnstile";
+import Turnstile, { authErrorMessage } from "../components/Turnstile";
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState("");
@@ -15,10 +15,6 @@ export default function ForgotPassword() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (turnstileRequired && !captchaToken) {
-      setError("Please complete the security check.");
-      return;
-    }
     setBusy(true);
     setError("");
     const supabase = createClient();
@@ -29,7 +25,7 @@ export default function ForgotPassword() {
     setCaptchaKey((k) => k + 1);
     // Rate limits and network failures are worth surfacing; everything else gets the
     // same neutral message so the form never reveals which emails have accounts.
-    if (error && (error.status === 429 || !error.status)) setError(error.message);
+    if (error && (error.status === 429 || !error.status)) setError(authErrorMessage(error.message));
     else setSent(true);
     setBusy(false);
   }
@@ -38,7 +34,7 @@ export default function ForgotPassword() {
     <main className="auth">
       <div className="authcard">
         <a href="/sign-in" className="back">← Back to sign in</a>
-        <div className="mark big">SFI</div>
+        <img className="auth-logo" src="/logos/sfi-cusat.png" alt="SFI CUSAT" width={52} height={52} />
         <h1>Reset your password</h1>
         {sent ? (
           <>

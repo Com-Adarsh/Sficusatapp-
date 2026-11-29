@@ -46,7 +46,7 @@ export default function ResetPassword() {
     <main className="auth">
       <div className="authcard">
         <a href="/sign-in" className="back">← Back to sign in</a>
-        <div className="mark big">SFI</div>
+        <img className="auth-logo" src="/logos/sfi-cusat.png" alt="SFI CUSAT" width={52} height={52} />
         <h1>Choose a new password</h1>
         {state === "checking" && <p>Checking your reset link…</p>}
         {state === "no-session" && (
