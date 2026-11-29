@@ -1040,11 +1040,16 @@ grant execute on function public.cbt_remove_examiner(uuid) to authenticated;
 -- account that should manage moderators (it must have signed up already),
 -- then run ONE of these, matching your user_roles shape:
 --
---   -- production shape: user_roles(user_id, role text)
+--   -- production shape: user_roles(user_id, role) where role is the enum
+--   -- public.user_role. Add the value first, in a run of its own (a new
+--   -- enum value can't be used in the same transaction that adds it):
+--   alter type public.user_role add value if not exists 'super_admin';
+--   -- then, in a second run:
 --   insert into public.user_roles (user_id, role)
 --   select id, 'super_admin' from auth.users where lower(email) = lower('you@example.com')
 --   and not exists (select 1 from public.user_roles ur
---                   where ur.user_id = auth.users.id and ur.role = 'super_admin');
+--                   where ur.user_id = auth.users.id and ur.role::text = 'super_admin');
+--   (If role is plain text instead of an enum, skip the alter type line.)
 --
 --   -- repo shape (0001): user_roles(user_id, role_id -> public.roles)
 --   insert into public.user_roles (user_id, role_id)
