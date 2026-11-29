@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { authCallbackUrl } from "@/lib/auth/redirect";
+import { normalizeRollNumber, ROLL_NUMBER_TAKEN_MESSAGE } from "@/lib/auth/roll-number";
 import Turnstile, { turnstileRequired } from "../components/Turnstile";
 
 export default function Register() {
@@ -13,6 +15,7 @@ export default function Register() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [rollTaken, setRollTaken] = useState(false);
   const [captchaToken, setCaptchaToken] = useState("");
   const [captchaKey, setCaptchaKey] = useState(0);
 
@@ -51,7 +54,11 @@ export default function Register() {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { full_name: name }, captchaToken: captchaToken || undefined },
+      options: {
+        data: { full_name: name, roll_number: roll },
+        emailRedirectTo: authCallbackUrl("/profile"),
+        captchaToken: captchaToken || undefined,
+      },
     });
     setCaptchaKey((k) => k + 1);
 
@@ -88,7 +95,7 @@ export default function Register() {
           <label>Password<input value={password} onChange={(e) => setPassword(e.target.value)} type="password" minLength={8} required /></label>
           <label>Confirm password<input value={confirm} onChange={(e) => setConfirm(e.target.value)} type="password" minLength={8} required /></label>
           <Turnstile key={captchaKey} onToken={setCaptchaToken} action="register" />
-          {error && <div className="notice"><div className="icon" style={{ margin: 0 }}>!</div><div><strong>Registration failed</strong><p>{error}</p></div></div>}
+          {error && <div className="notice"><div className="icon" style={{ margin: 0 }}>!</div><div><strong>{rollTaken ? "Already registered" : "Registration failed"}</strong><p>{error}</p>{rollTaken && <p><a href="/sign-in" style={{ color: "var(--red)", fontWeight: 700 }}>Sign in</a> · <a href="/forgot-password" style={{ color: "var(--red)", fontWeight: 700 }}>Forgot password?</a></p>}</div></div>}
           {message && <div className="notice"><div className="icon" style={{ margin: 0 }}>✓</div><div><strong>Check your email</strong><p>{message}</p></div></div>}
           <button className="btn primary" disabled={busy}>{busy ? "Creating account…" : "Create account"}</button>
         </form>
