@@ -40,7 +40,7 @@ export default function Dashboard() {
         </div>
       </section>
 
-      <main className="shell pro-main pro-dashboard-main">
+      <div className="shell pro-main pro-dashboard-main">
         <section className="pro-section">
           <div className="pro-section-head"><div><span className="pro-overline">Quick access</span><h2>What are you working on?</h2></div></div>
           <div className="pro-action-grid">
@@ -73,7 +73,7 @@ export default function Dashboard() {
             </div>
           </div>
         </section>
-      </main>
+      </div>
     </PageShell>
   );
 }

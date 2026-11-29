@@ -47,7 +47,7 @@ export default function Home() {
         </div>
       </section>
 
-      <main className="shell pro-main">
+      <div className="shell pro-main">
         <section className="pro-section">
           <div className="pro-section-head">
             <div><span className="pro-overline">Core services</span><h2>What do you need?</h2></div>
@@ -96,7 +96,7 @@ export default function Home() {
           <div className="pro-trust-icon"><Bell size={19}/></div>
           <div><strong>Student-run, not an official CUSAT website.</strong><p>SFI CUSAT maintains this platform for student services and initiatives. Official university decisions and notices remain with CUSAT.</p></div>
         </section>
-      </main>
+      </div>
     </PageShell>
   );
 }
