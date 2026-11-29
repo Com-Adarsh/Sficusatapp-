@@ -14,6 +14,7 @@ const nextConfig: NextConfig = {
       { source: `${cbt}/tests`, destination: cbt, permanent: false },
       { source: `${cbt}/test/demo`, destination: cbt, permanent: false },
       { source: `${cbt}/results`, destination: `${cbt}/history`, permanent: false },
+      { source: `${cbt}/coordinator`, destination: `${cbt}/examiner`, permanent: false },
     ];
   },
 };

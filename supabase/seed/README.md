@@ -1,5 +1,13 @@
 # Adding CBT papers (CUSAT CAT mock tests)
 
+**Easiest way:** use the examiner workspace in the app at
+`/support/helpdesk/academic/cbt/examiner` (migration `0016_cbt_examiner.sql`).
+Support staff can use it straight away and can add other examiners by email.
+There you create a paper, add questions one by one or paste a whole paper in
+the bulk importer, set the correct option and solution for each, and publish.
+
+The rest of this file is the SQL route, for bulk loads by the SFI unit.
+
 Mock-test content lives in four tables created by `migrations/0013_cbt_pyq.sql`:
 
 | Table | What goes in it | Who can read it |

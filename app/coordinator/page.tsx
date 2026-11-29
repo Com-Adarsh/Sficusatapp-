@@ -10,7 +10,7 @@ const WORKSPACES: Workspace[] = [
   { title: "Aashraya coordinator", href: "/aashraya/coordinator", description: "Blood requests, donor matching and camps.", initiative: "aashraya" },
   { title: "Sahayi coordinator", href: "/sahayi/coordinator", description: "Assistance requests, volunteer assignments and confirmations.", initiative: "sahayi" },
   { title: "Samskara operations", href: "/samskara/competitions", description: "Competitions, events, magazine and volunteers.", initiative: "samskara" },
-  { title: "CBT tests", href: "/support/helpdesk/academic/cbt/coordinator", description: "Create, publish and review mock tests." },
+  { title: "CBT examiner workspace", href: "/support/helpdesk/academic/cbt/examiner", description: "Add papers, questions and answer keys, then publish mock tests." },
   { title: "Helpdesk operations", href: "/support/helpdesk", description: "Review support tickets and update their status." },
   { title: "Moderation & operations", href: "/admin", description: "Resource, opportunity and grievance queues." },
 ];
