@@ -1439,9 +1439,6 @@
 .attendance-bar { display: block; height: 6px; border-radius: var(--r-pill); background: var(--surface-2); margin-top: 6px; min-width: 80px; overflow: hidden; }
 .attendance-bar i { display: block; height: 100%; background: var(--success); border-radius: inherit; }
 .attendance-pct.is-low + .attendance-bar i { background: var(--danger); }
-.attendance-roster { border: 1px solid var(--line); border-radius: var(--r-lg); padding: var(--s-3) var(--s-4); margin: var(--s-4) 0 0; }
-.attendance-roster legend { font-weight: 800; padding: 0 6px; }
-.attendance-roster-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s-2); padding: 10px 0; border-top: 1px solid var(--line); }
 .attendance-choice { display: inline-flex; gap: 6px; flex-wrap: wrap; }
 .attendance-choice label {
   display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 12px; border-radius: var(--r-pill);
@@ -1456,5 +1453,23 @@
 @media (max-width: 760px) {
   .media-row, .media-row-large { grid-template-columns: 1fr; }
   .media-row .media-thumb { max-width: 100%; }
-  .attendance-roster-row { flex-direction: column; align-items: flex-start; }
+}
+
+/* Student attendance tracker */
+.attendance-courses { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-3); }
+.attendance-course h3 { margin: 0; }
+.attendance-course-head { display: flex; justify-content: space-between; gap: var(--s-3); align-items: start; }
+.attendance-course-pct { text-align: right; display: grid; }
+.attendance-course-pct .attendance-pct { font-family: var(--font-display); font-size: 1.8rem; line-height: 1.1; }
+.attendance-course-pct small { color: var(--muted); }
+.attendance-quick { align-items: center; margin-top: var(--s-3); }
+.attendance-course-edit { margin-left: auto; display: inline-flex; gap: 6px; }
+.attendance-entry-actions { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.attendance-entry-actions .field { width: auto; min-height: 40px; padding: 6px 36px 6px 10px; }
+.attendance-choice-field { border: 0; padding: 0; margin: 0; display: grid; gap: 7px; }
+.attendance-choice-field legend { font-size: var(--text-sm); font-weight: 700; margin-bottom: 7px; }
+details.card summary { cursor: pointer; }
+@media (max-width: 760px) {
+  .attendance-course-edit { margin-left: 0; }
+  .attendance-entry-actions { justify-content: flex-start; }
 }

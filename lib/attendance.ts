@@ -9,17 +9,15 @@ export const ATTENDANCE_STATUSES: { value: AttendanceStatus; label: string }[] =
 /** CUSAT's usual minimum attendance for writing end-semester exams. */
 export const ATTENDANCE_MINIMUM = 75;
 
-export type AttendanceCourse = { id: string; code: string | null; title: string; term: string | null; department_key: string; semester: number | null };
-
-/** One mark for one student in one class session. */
-export type AttendanceEntry = {
-  status: AttendanceStatus;
-  heldOn: string; // yyyy-mm-dd
-  period: string;
-  topic: string | null;
-  note: string | null;
-  course: AttendanceCourse;
+/** A course the student added to their own tracker (public.student_courses). */
+export type AttendanceCourse = {
+  id: string; code: string | null; title: string; term: string | null; semester: number | null;
+  /** Classes attended / held before the student started logging here. */
+  prior_attended: number; prior_total: number;
 };
+
+/** One class the student logged (public.student_attendance). */
+export type AttendanceEntry = { id: string; course_id: string; held_on: string; period_label: string; status: AttendanceStatus; note: string | null };
 
 export type CourseSummary = {
   course: AttendanceCourse;
@@ -40,31 +38,39 @@ export function attendancePercentage(attended: number, total: number): number | 
 export const formatPercentage = (p: number | null) => (p === null ? "No classes yet" : `${p.toFixed(p % 1 === 0 ? 0 : 1)}%`);
 
 /**
- * Totals per course. Every marked class counts toward the total; only
+ * Totals per course. Every logged class counts toward the total; only
  * "present" counts as attended, so absences and leave both lower the
- * percentage. Courses with no marks in the range still appear with 0 / 0.
+ * percentage. Earlier totals entered on the course are added unless a date
+ * range is selected (they have no dates).
  */
-export function summarise(entries: AttendanceEntry[], courses: AttendanceCourse[] = []): { courses: CourseSummary[]; overall: CourseSummary["percentage"]; attended: number; total: number } {
-  const byCourse = new Map<string, CourseSummary>();
-  for (const course of courses) byCourse.set(course.id, { course, attended: 0, absent: 0, leave: 0, total: 0, percentage: null });
-  for (const e of entries) {
-    const row = byCourse.get(e.course.id) ?? { course: e.course, attended: 0, absent: 0, leave: 0, total: 0, percentage: null };
-    row.total += 1;
-    if (e.status === "present") row.attended += 1;
-    else if (e.status === "absent") row.absent += 1;
-    else row.leave += 1;
-    byCourse.set(e.course.id, row);
-  }
-  const rows = [...byCourse.values()].map((r) => ({ ...r, percentage: attendancePercentage(r.attended, r.total) }));
-  rows.sort((a, b) => (a.course.code ?? a.course.title).localeCompare(b.course.code ?? b.course.title));
+export function summarise(entries: AttendanceEntry[], courses: AttendanceCourse[], { includePrior = true } = {}) {
+  const rows: CourseSummary[] = courses.map((course) => {
+    const mine = entries.filter((e) => e.course_id === course.id);
+    const present = mine.filter((e) => e.status === "present").length;
+    const absent = mine.filter((e) => e.status === "absent").length;
+    const leave = mine.filter((e) => e.status === "leave").length;
+    const attended = present + (includePrior ? course.prior_attended : 0);
+    const total = mine.length + (includePrior ? course.prior_total : 0);
+    return { course, attended, absent, leave, total, percentage: attendancePercentage(attended, total) };
+  });
   const attended = rows.reduce((n, r) => n + r.attended, 0);
   const total = rows.reduce((n, r) => n + r.total, 0);
   return { courses: rows, overall: attendancePercentage(attended, total), attended, total };
 }
 
-/** Keeps entries inside an inclusive yyyy-mm-dd range and, optionally, one term. */
-export function filterEntries(entries: AttendanceEntry[], { from, to, term }: { from?: string; to?: string; term?: string }) {
-  return entries.filter((e) => (!from || e.heldOn >= from) && (!to || e.heldOn <= to) && (!term || (e.course.term ?? "") === term));
+/** Keeps entries inside an inclusive yyyy-mm-dd range. */
+export const filterByDate = (entries: AttendanceEntry[], from?: string, to?: string) =>
+  entries.filter((e) => (!from || e.held_on >= from) && (!to || e.held_on <= to));
+
+/**
+ * Classes a student can miss and stay at or above `minimum`%, or (when
+ * negative) the number of classes in a row they must attend to get back to it.
+ */
+export function classesToSpare(attended: number, total: number, minimum = ATTENDANCE_MINIMUM) {
+  if (total <= 0) return 0;
+  const ratio = minimum / 100;
+  if (attended / total >= ratio) return Math.floor(attended / ratio - total);
+  return -Math.ceil((ratio * total - attended) / (1 - ratio));
 }
 
 export const courseLabel = (c: Pick<AttendanceCourse, "code" | "title">) => (c.code ? `${c.code} · ${c.title}` : c.title);
