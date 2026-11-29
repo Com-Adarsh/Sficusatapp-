@@ -14,7 +14,6 @@ type PaperRow = {
   id: string; slug: string; title: string; kind: "pyq" | "model"; year: number | null; session: number | null;
   status: "draft" | "published" | "archived"; duration_minutes: number; updated_at: string; cbt_questions: { count: number }[];
 };
-type Examiner = { user_id: string; email: string | null; created_at: string };
 
 const slugify = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "paper";
 
@@ -24,9 +23,7 @@ export default function ExaminerHome() {
   const access = useExaminer();
   const [papers, setPapers] = useState<PaperRow[]>([]);
   const [openReports, setOpenReports] = useState<number | null>(null);
-  const [examiners, setExaminers] = useState<Examiner[]>([]);
   const [form, setForm] = useState(EMPTY);
-  const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [note, setNote] = useState("");
@@ -42,13 +39,7 @@ export default function ExaminerHome() {
     setOpenReports(r.error ? null : r.count ?? 0);
   }, []);
 
-  const loadExaminers = useCallback(async () => {
-    const { data } = await createClient().from("cbt_examiners").select("user_id,email,created_at").order("created_at");
-    setExaminers((data ?? []) as Examiner[]);
-  }, []);
-
   useEffect(() => { if (access.state === "ok") void load(); }, [access.state, load]);
-  useEffect(() => { if (access.isStaff) void loadExaminers(); }, [access.isStaff, loadExaminers]);
 
   const set = (k: keyof typeof EMPTY, v: string) => setForm((f) => ({ ...f, [k]: v }));
 
@@ -69,22 +60,6 @@ export default function ExaminerHome() {
     setBusy(false);
     if (res.error) { setError(friendlyError(res.error, "Could not create the paper.")); return; }
     window.location.href = `${PATH}/${res.data.id}`;
-  }
-
-  async function addExaminer(e: React.FormEvent) {
-    e.preventDefault();
-    setError(""); setNote("");
-    const { error: rpcError } = await createClient().rpc("cbt_add_examiner", { p_email: email });
-    if (rpcError) { setError(rpcError.message); return; }
-    setNote(`${email.trim()} can now use the examiner workspace.`);
-    setEmail("");
-    void loadExaminers();
-  }
-
-  async function removeExaminer(x: Examiner) {
-    const { error: rpcError } = await createClient().rpc("cbt_remove_examiner", { p_user_id: x.user_id });
-    if (rpcError) { setError(rpcError.message); return; }
-    void loadExaminers();
   }
 
   return (
@@ -151,25 +126,10 @@ export default function ExaminerHome() {
                 <div className="actions"><button className="btn primary" type="submit" disabled={busy}>{busy ? "Creating…" : "Create draft and add questions →"}</button></div>
               </form>
 
-              {access.isStaff && (
-                <div className="card cbtx-form">
-                  <h2>Examiners</h2>
-                  <p className="cbtx-muted">Support staff can always use this workspace. Add other people by the email they signed in with.</p>
-                  <form className="cbtx-inline-form" onSubmit={addExaminer}>
-                    <label className="sr-only" htmlFor="examiner-email">Examiner email</label>
-                    <input id="examiner-email" className="field" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="examiner@cusat.ac.in" />
-                    <button className="btn dark" type="submit">Add examiner</button>
-                  </form>
-                  {examiners.length ? (
-                    <ul className="cbtx-people">
-                      {examiners.map((x) => (
-                        <li key={x.user_id}><span>{x.email ?? x.user_id}</span><small>added {new Date(x.created_at).toLocaleDateString()}</small>
-                          <button className="cbtx-link" type="button" onClick={() => void removeExaminer(x)}>Remove</button></li>
-                      ))}
-                    </ul>
-                  ) : <p className="cbtx-muted">No examiners added yet.</p>}
-                </div>
-              )}
+              <div className="notice" style={{ marginTop: 18 }}><div>
+                <strong>Who can use this workspace</strong>
+                <p>CBT examiners are assigned by a superadmin on the <a className="text-link" href="/admin/moderators">moderator management page</a>, under &ldquo;CBT mock tests&rdquo;. Removing someone there takes away their access at once.</p>
+              </div></div>
             </>
           )}
         </div>

@@ -19,7 +19,7 @@ export default function ExaminerGate({ access, path }: { access: ExaminerAccess;
   return (
     <div className="notice"><div>
       <strong>You are not an examiner yet</strong>
-      <p>Ask the SFI CUSAT unit (support staff) to add the email you signed in with as a CBT examiner. Until then you can still <a className="text-link" href={CBT_BASE}>take the mock tests</a>.</p>
+      <p>Ask the SFI CUSAT unit to have a superadmin assign the account you signed in with to CBT mock tests. Until then you can still <a className="text-link" href={CBT_BASE}>take the mock tests</a>.</p>
     </div></div>
   );
 }

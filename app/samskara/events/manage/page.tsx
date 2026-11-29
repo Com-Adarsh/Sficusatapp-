@@ -139,7 +139,7 @@ export default function ManageEvents() {
           {access.state === "loading" ? <p className="fine" role="status">Checking your access…</p>
             : access.state === "signed-out" ? <div className="notice"><NoticeIcon kind="info" /><div><strong>Sign in to manage events</strong><p><a className="text-link" href="/sign-in?next=/samskara/events/manage">Sign in</a> with your Samskara moderator account.</p></div></div>
             : access.state === "not-set-up" ? <div className="notice"><NoticeIcon kind="info" /><div><strong>Not switched on yet</strong><p>{NOT_SET_UP_MESSAGE}</p></div></div>
-            : !access.isSamskaraModerator ? <div className="notice"><NoticeIcon kind="privacy" /><div><strong>Only Samskara moderators can manage events</strong><p>Your account can view published events but can&apos;t create or change them. Ask an admin to add you as a Samskara moderator.</p></div></div>
+            : !access.isSamskaraModerator ? <div className="notice"><NoticeIcon kind="privacy" /><div><strong>Only Samskara moderators can manage events</strong><p>Your account can view published events but can&apos;t create or change them. A superadmin can assign you to Samskara from the moderator management page.</p></div></div>
             : (
               <>
                 {message && <div style={{ marginBottom: 16 }}><FormMessage kind={message.kind}>{message.text}</FormMessage></div>}

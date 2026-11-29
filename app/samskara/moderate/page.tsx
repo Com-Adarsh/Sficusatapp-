@@ -71,7 +71,7 @@ export default function ModerateMedia() {
           {access.state === "loading" ? <p className="fine" role="status">Checking your access…</p>
             : access.state === "signed-out" ? <div className="notice"><NoticeIcon kind="info" /><div><strong>Sign in to moderate</strong><p><a className="text-link" href="/sign-in?next=/samskara/moderate">Sign in</a> with your Samskara moderator account.</p></div></div>
             : access.state === "not-set-up" ? <div className="notice"><NoticeIcon kind="info" /><div><strong>Not switched on yet</strong><p>{NOT_SET_UP_MESSAGE}</p></div></div>
-            : !access.isSamskaraModerator ? <div className="notice"><NoticeIcon kind="privacy" /><div><strong>Only Samskara moderators can review media</strong><p>Your account is not a Samskara moderator. An admin can add you from the access page. You can still <a className="text-link" href="/samskara/submit">share your own photos and videos</a>.</p></div></div>
+            : !access.isSamskaraModerator ? <div className="notice"><NoticeIcon kind="privacy" /><div><strong>Only Samskara moderators can review media</strong><p>Your account is not a Samskara moderator. A superadmin can assign you to Samskara. Moderating another area does not include this one. You can still <a className="text-link" href="/samskara/submit">share your own photos and videos</a>.</p></div></div>
             : (
               <>
                 <div className="tabs-list" role="tablist" aria-label="Submission status">

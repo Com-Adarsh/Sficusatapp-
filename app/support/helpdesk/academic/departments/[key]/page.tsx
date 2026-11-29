@@ -37,6 +37,8 @@ export default function DepartmentPage() {
   const [info, setInfo] = useState<Info | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "error" | "not-set-up">("loading");
   const [canEdit, setCanEdit] = useState(false);
+  const [canRemove, setCanRemove] = useState(false);
+  const [confirmRemove, setConfirmRemove] = useState(false);
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ kind: "success" | "error"; text: string } | null>(null);
@@ -54,6 +56,8 @@ export default function DepartmentPage() {
   useEffect(() => {
     if (access.state !== "ready" || !department) return;
     createClient().rpc("can_edit_department", { p_department_key: key }).then(({ data }) => setCanEdit(data === true));
+    // can_remove_department arrives with migration 0020; before it, nobody but admins could delete.
+    createClient().rpc("can_remove_department", { p_department_key: key }).then(({ data }) => setCanRemove(data === true));
   }, [access.state, department, key]);
 
   async function save(e: FormEvent<HTMLFormElement>) {
@@ -73,12 +77,29 @@ export default function DepartmentPage() {
       // 42501 = row level security; PGRST116 = the update matched no row the user may change.
       const denied = error.code === "42501" || error.code === "PGRST116";
       setMessage({ kind: "error", text: denied
-        ? "You can't edit this department. Only the coordinator assigned to it, or an admin, can make changes. Nothing was saved."
+        ? "You can't edit this department. Only its assigned coordinator, its Academic Helpdesk moderators, or an admin can make changes. Nothing was saved."
         : friendlyError(error, "Could not save the department information.") });
       return;
     }
     setEditing(false);
     setMessage({ kind: "success", text: "Saved. Students now see the updated information." });
+    void load();
+  }
+
+  async function removePage() {
+    setMessage(null);
+    setBusy(true);
+    const { error } = await createClient().from("academic_department_info").delete().eq("department_key", key).select("department_key").single();
+    setBusy(false);
+    setConfirmRemove(false);
+    if (error) {
+      const denied = error.code === "42501" || error.code === "PGRST116";
+      setMessage({ kind: "error", text: denied
+        ? "You can't remove this page. Only this department's Academic Helpdesk moderators, or an admin, can remove it. Nothing was removed."
+        : friendlyError(error, "Could not remove the department information.") });
+      return;
+    }
+    setMessage({ kind: "success", text: "Removed. Students now see that this department has no information yet." });
     void load();
   }
 
@@ -163,19 +184,26 @@ export default function DepartmentPage() {
             <div style={{ marginTop: 18 }}>
               {canEdit ? (
                 <div className="notice"><NoticeIcon kind="success" /><div>
-                  <strong>{access.isAdmin && !access.departments.includes(key) ? "You can edit this page as an admin" : "You are this department's coordinator"}</strong>
+                  <strong>{access.departments.includes(key) ? "You are this department's coordinator"
+                    : access.moderatedDepartments.includes(key) ? "You moderate this department's page"
+                    : "You can edit this page as an admin"}</strong>
                   <p>Changes you save appear to students straight away.</p>
-                  <div className="actions"><button className="btn primary" type="button" onClick={() => { setMessage(null); setEditing(true); }}>{info ? "Edit department information" : "Add department information"}</button></div>
+                  <div className="actions">
+                    <button className="btn primary" type="button" onClick={() => { setMessage(null); setEditing(true); }}>{info ? "Edit department information" : "Add department information"}</button>
+                    {canRemove && info && (confirmRemove
+                      ? <><button className="btn dark" type="button" disabled={busy} aria-busy={busy} onClick={() => void removePage()}>Confirm removal</button><button className="btn ghost" type="button" onClick={() => setConfirmRemove(false)}>Keep page</button></>
+                      : <button className="btn ghost" type="button" onClick={() => setConfirmRemove(true)}>Remove page…</button>)}
+                  </div>
                 </div></div>
               ) : access.state === "signed-out" ? (
                 <div className="notice"><NoticeIcon kind="info" /><div>
                   <strong>Department coordinator?</strong>
-                  <p><a className="text-link" href={`/sign-in?next=${encodeURIComponent(`${BASE}/departments/${key}`)}`}>Sign in</a> with the account an admin assigned to this department to edit this page.</p>
+                  <p><a className="text-link" href={`/sign-in?next=${encodeURIComponent(`${BASE}/departments/${key}`)}`}>Sign in</a> with the account a superadmin assigned to this department to edit this page.</p>
                 </div></div>
               ) : access.state === "ready" && (
                 <div className="notice"><NoticeIcon kind="privacy" /><div>
                   <strong>View only</strong>
-                  <p>Only the coordinator assigned to {department.name}, or an admin, can change this page. If you coordinate this department, <a className="text-link" href={`${BASE}#add-department`}>request coordinator access</a>.</p>
+                  <p>Only the coordinator or Academic Helpdesk moderators assigned to {department.name}, or an admin, can change this page. If you coordinate this department, <a className="text-link" href={`${BASE}#add-department`}>request coordinator access</a>.</p>
                 </div></div>
               )}
             </div>
