@@ -130,6 +130,36 @@ $fn$;
 revoke all on function public.is_initiative_staff(text) from public;
 grant execute on function public.is_initiative_staff(text) to authenticated;
 
+-- Production's hand-made tables do not always use uuid ids (programmes.id is
+-- text there). Child tables take the id type of their parent, and foreign
+-- keys are added afterwards only where the types match.
+create or replace function pg_temp.id_type(p_table text)
+returns text
+language sql
+stable
+as $fn$
+  select coalesce(
+    (select format_type(a.atttypid, a.atttypmod)
+     from pg_attribute a
+     where a.attrelid = to_regclass(p_table) and a.attname = 'id' and not a.attisdropped),
+    'uuid')
+$fn$;
+
+create or replace function pg_temp.add_fk(p_table text, p_name text, p_column text, p_ref text, p_on_delete text)
+returns void
+language plpgsql
+as $fn$
+begin
+  if exists (select 1 from pg_constraint where conname = p_name and conrelid = to_regclass(p_table)) then
+    return;
+  end if;
+  execute format('alter table %s add constraint %I foreign key (%I) references %s(id) %s',
+                 p_table, p_name, p_column, p_ref, coalesce(p_on_delete, ''));
+exception when others then
+  raise notice 'foreign key % skipped: %', p_name, sqlerrm;
+end
+$fn$;
+
 -- ---------------------------------------------------------------------------
 -- 2. Academic lookup tables (0001)
 -- ---------------------------------------------------------------------------
@@ -141,23 +171,35 @@ create table if not exists public.departments (
   created_at timestamptz not null default now()
 );
 
+do $do$
+begin
+  execute format('
 create table if not exists public.programmes (
   id uuid primary key default gen_random_uuid(),
-  department_id uuid references public.departments(id),
+  department_id %s,
   name text not null,
   code text,
   scheme_year text,
   created_at timestamptz not null default now()
-);
+)
+  ', pg_temp.id_type('public.departments'));
+end
+$do$;
 
+do $do$
+begin
+  execute format('
 create table if not exists public.courses (
   id uuid primary key default gen_random_uuid(),
-  programme_id uuid references public.programmes(id),
+  programme_id %s,
   semester int,
   code text,
   title text not null,
   created_at timestamptz not null default now()
-);
+)
+  ', pg_temp.id_type('public.programmes'));
+end
+$do$;
 
 -- ---------------------------------------------------------------------------
 -- 3. Aashraya blood donation (0002)
@@ -217,14 +259,20 @@ alter table public.blood_requests
   add column if not exists created_at timestamptz default now(),
   add column if not exists updated_at timestamptz default now();
 
+do $do$
+begin
+  execute format('
 create table if not exists public.blood_request_responses (
   id uuid primary key default gen_random_uuid(),
-  request_id uuid not null references public.blood_requests(id) on delete cascade,
-  donor_id uuid not null references public.donors(id) on delete cascade,
-  response text not null check (response in ('yes','no')),
+  request_id %s not null,
+  donor_id %s not null,
+  response text not null check (response in (''yes'',''no'')),
   responded_at timestamptz not null default now(),
   unique(request_id, donor_id)
-);
+)
+  ', pg_temp.id_type('public.blood_requests'), pg_temp.id_type('public.donors'));
+end
+$do$;
 
 -- ---------------------------------------------------------------------------
 -- 4. Sahayi scribe cell (0002, 0007, 0009, 0010)
@@ -293,18 +341,24 @@ alter table public.scribe_volunteers
   add column if not exists created_at timestamptz default now(),
   add column if not exists updated_at timestamptz default now();
 
+do $do$
+begin
+  execute format('
 create table if not exists public.scribe_assignments (
   id uuid primary key default gen_random_uuid(),
-  request_id uuid not null references public.scribe_requests(id) on delete cascade,
-  volunteer_id uuid not null references public.scribe_volunteers(id) on delete cascade,
+  request_id %s not null,
+  volunteer_id %s not null,
   coordinator_id uuid references auth.users(id),
-  status text not null default 'proposed',
+  status text not null default ''proposed'',
   requester_confirmed_at timestamptz,
   volunteer_confirmed_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   unique(request_id, volunteer_id)
-);
+)
+  ', pg_temp.id_type('public.scribe_requests'), pg_temp.id_type('public.scribe_volunteers'));
+end
+$do$;
 
 alter table public.scribe_assignments
   add column if not exists request_id uuid,
@@ -327,14 +381,20 @@ exception when others then
 end
 $do$;
 
+do $do$
+begin
+  execute format('
 create table if not exists public.scribe_certificates (
   id uuid primary key default gen_random_uuid(),
-  assignment_id uuid not null unique references public.scribe_assignments(id) on delete cascade,
+  assignment_id %s not null unique,
   recipient_id uuid not null references auth.users(id) on delete cascade,
   certificate_code text not null unique,
-  role_label text not null default 'Sahayi Scribe Volunteer',
+  role_label text not null default ''Sahayi Scribe Volunteer'',
   issued_at timestamptz not null default now()
-);
+)
+  ', pg_temp.id_type('public.scribe_assignments'));
+end
+$do$;
 
 create table if not exists public.scribe_certificate_public (
   certificate_code text primary key,
@@ -402,14 +462,20 @@ alter table public.grievances
   add column if not exists created_at timestamptz default now(),
   add column if not exists updated_at timestamptz default now();
 
+do $do$
+begin
+  execute format('
 create table if not exists public.grievance_updates (
   id uuid primary key default gen_random_uuid(),
-  grievance_id uuid not null references public.grievances(id) on delete cascade,
+  grievance_id %s not null,
   status text not null,
   note text,
   created_by uuid references auth.users(id) on delete set null,
   created_at timestamptz not null default now()
-);
+)
+  ', pg_temp.id_type('public.grievances'));
+end
+$do$;
 
 alter table public.grievance_updates
   add column if not exists grievance_id uuid,
@@ -438,22 +504,34 @@ alter table public.issues
   add column if not exists created_by uuid,
   add column if not exists created_at timestamptz default now();
 
+do $do$
+begin
+  execute format('
 create table if not exists public.issue_votes (
-  issue_id uuid not null references public.issues(id) on delete cascade,
+  issue_id %s not null,
   user_id uuid not null references auth.users(id) on delete cascade,
   created_at timestamptz not null default now(),
   primary key(issue_id, user_id)
-);
+)
+  ', pg_temp.id_type('public.issues'));
+end
+$do$;
 
+do $do$
+begin
+  execute format('
 create table if not exists public.interventions (
   id uuid primary key default gen_random_uuid(),
-  issue_id uuid references public.issues(id) on delete set null,
+  issue_id %s,
   action text not null,
   outcome text,
-  status text not null default 'planned' check (status in ('planned','in_progress','completed')),
+  status text not null default ''planned'' check (status in (''planned'',''in_progress'',''completed'')),
   created_by uuid references auth.users(id) on delete set null,
   created_at timestamptz not null default now()
-);
+)
+  ', pg_temp.id_type('public.issues'));
+end
+$do$;
 
 alter table public.interventions
   add column if not exists issue_id uuid,
@@ -561,6 +639,19 @@ begin
 end
 $do$;
 
+
+-- Foreign keys between app tables (skipped with a NOTICE where types differ).
+select pg_temp.add_fk('public.programmes', 'programmes_department_id_fkey', 'department_id', 'public.departments', '');
+select pg_temp.add_fk('public.courses', 'courses_programme_id_fkey', 'programme_id', 'public.programmes', '');
+select pg_temp.add_fk('public.blood_request_responses', 'blood_request_responses_request_id_fkey', 'request_id', 'public.blood_requests', 'on delete cascade');
+select pg_temp.add_fk('public.blood_request_responses', 'blood_request_responses_donor_id_fkey', 'donor_id', 'public.donors', 'on delete cascade');
+select pg_temp.add_fk('public.scribe_assignments', 'scribe_assignments_request_id_fkey', 'request_id', 'public.scribe_requests', 'on delete cascade');
+select pg_temp.add_fk('public.scribe_assignments', 'scribe_assignments_volunteer_id_fkey', 'volunteer_id', 'public.scribe_volunteers', 'on delete cascade');
+select pg_temp.add_fk('public.scribe_certificates', 'scribe_certificates_assignment_id_fkey', 'assignment_id', 'public.scribe_assignments', 'on delete cascade');
+select pg_temp.add_fk('public.grievance_updates', 'grievance_updates_grievance_id_fkey', 'grievance_id', 'public.grievances', 'on delete cascade');
+select pg_temp.add_fk('public.issue_votes', 'issue_votes_issue_id_fkey', 'issue_id', 'public.issues', 'on delete cascade');
+select pg_temp.add_fk('public.interventions', 'interventions_issue_id_fkey', 'issue_id', 'public.issues', 'on delete set null');
+
 -- ---------------------------------------------------------------------------
 -- 7. Indexes
 -- ---------------------------------------------------------------------------
@@ -653,10 +744,10 @@ create policy "Aashraya staff manage blood requests" on public.blood_requests fo
 -- Donor responses
 drop policy if exists "donors can see own responses" on public.blood_request_responses;
 create policy "donors can see own responses" on public.blood_request_responses for select to authenticated
-  using (exists (select 1 from public.donors d where d.id = donor_id and d.user_id = (select auth.uid())));
+  using (exists (select 1 from public.donors d where d.id::text = donor_id::text and d.user_id = (select auth.uid())));
 drop policy if exists "donors can respond as themselves" on public.blood_request_responses;
 create policy "donors can respond as themselves" on public.blood_request_responses for insert to authenticated
-  with check (exists (select 1 from public.donors d where d.id = donor_id and d.user_id = (select auth.uid())));
+  with check (exists (select 1 from public.donors d where d.id::text = donor_id::text and d.user_id = (select auth.uid())));
 drop policy if exists "Aashraya staff read responses" on public.blood_request_responses;
 create policy "Aashraya staff read responses" on public.blood_request_responses for select to authenticated
   using ((select public.is_initiative_staff('aashraya')));
@@ -714,8 +805,8 @@ create policy "Sahayi coordinators update volunteers" on public.scribe_volunteer
 drop policy if exists "assigned parties can read assignment" on public.scribe_assignments;
 create policy "assigned parties can read assignment" on public.scribe_assignments for select to authenticated using (
   (select auth.uid()) = coordinator_id
-  or exists (select 1 from public.scribe_requests r where r.id = request_id and r.requester_id = (select auth.uid()))
-  or exists (select 1 from public.scribe_volunteers v where v.id = volunteer_id and v.user_id = (select auth.uid()))
+  or exists (select 1 from public.scribe_requests r where r.id::text = request_id::text and r.requester_id = (select auth.uid()))
+  or exists (select 1 from public.scribe_volunteers v where v.id::text = volunteer_id::text and v.user_id = (select auth.uid()))
   or (select public.is_initiative_staff('sahayi'))
 );
 drop policy if exists "Sahayi coordinators create assignments" on public.scribe_assignments;
@@ -725,14 +816,14 @@ drop policy if exists "Sahayi assignment parties update" on public.scribe_assign
 create policy "Sahayi assignment parties update" on public.scribe_assignments for update to authenticated
   using (
     (select auth.uid()) = coordinator_id
-    or exists (select 1 from public.scribe_volunteers v where v.id = volunteer_id and v.user_id = (select auth.uid()))
-    or exists (select 1 from public.scribe_requests r where r.id = request_id and r.requester_id = (select auth.uid()))
+    or exists (select 1 from public.scribe_volunteers v where v.id::text = volunteer_id::text and v.user_id = (select auth.uid()))
+    or exists (select 1 from public.scribe_requests r where r.id::text = request_id::text and r.requester_id = (select auth.uid()))
     or (select public.is_initiative_staff('sahayi'))
   )
   with check (
     (select auth.uid()) = coordinator_id
-    or exists (select 1 from public.scribe_volunteers v where v.id = volunteer_id and v.user_id = (select auth.uid()))
-    or exists (select 1 from public.scribe_requests r where r.id = request_id and r.requester_id = (select auth.uid()))
+    or exists (select 1 from public.scribe_volunteers v where v.id::text = volunteer_id::text and v.user_id = (select auth.uid()))
+    or exists (select 1 from public.scribe_requests r where r.id::text = request_id::text and r.requester_id = (select auth.uid()))
     or (select public.is_initiative_staff('sahayi'))
   );
 
@@ -784,7 +875,7 @@ create policy "Support staff update grievances" on public.grievances for update 
 
 drop policy if exists "Users read updates on own grievances" on public.grievance_updates;
 create policy "Users read updates on own grievances" on public.grievance_updates for select to authenticated
-  using (exists (select 1 from public.grievances g where g.id = grievance_id and g.requester_id = (select auth.uid())));
+  using (exists (select 1 from public.grievances g where g.id::text = grievance_id::text and g.requester_id = (select auth.uid())));
 drop policy if exists "Support staff read grievance updates" on public.grievance_updates;
 create policy "Support staff read grievance updates" on public.grievance_updates for select to authenticated
   using ((select public.is_support_staff()));
