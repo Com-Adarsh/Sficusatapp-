@@ -73,7 +73,7 @@ export default function Home() {
         </div>
       </section>
 
-      <main className="shell reference-main">
+      <div className="shell reference-main">
         <a className="reference-sos" href="/aashraya/request">
           <span className="sos-title"><Droplets size={17} /> Need blood urgently?</span>
           <span>Post a request to Aashraya <ArrowRight size={16} /></span>
@@ -151,7 +151,7 @@ export default function Home() {
             </div>
           </div>
         </section>
-      </main>
+      </div>
       </PageShell>
     </>
   );

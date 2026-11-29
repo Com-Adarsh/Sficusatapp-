@@ -8,8 +8,7 @@ import Turnstile, { turnstileRequired } from "../components/Turnstile";
 
 function SignInForm() {
   const searchParams = useSearchParams();
-  const next = searchParams.get("next") || "/dashboard";
-  const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
+  const safeNext = safeNextPath(searchParams.get("next"));
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
