@@ -5,12 +5,20 @@ on:
     branches: ["main", "feat/convex-complete-backend"]
     paths:
       - "convex/**"
+      - "app/**"
+      - "lib/**"
+      - "proxy.ts"
+      - "tsconfig.json"
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/convex-check.yml"
   pull_request:
     paths:
       - "convex/**"
+      - "app/**"
+      - "lib/**"
+      - "proxy.ts"
+      - "tsconfig.json"
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/convex-check.yml"

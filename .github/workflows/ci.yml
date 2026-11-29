@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  static-checks:
+    name: SQL dollar quotes and landmarks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check SQL dollar-quote balance in Supabase migrations
+        run: node scripts/check-sql-dollar-tags.mjs supabase/migrations
+      - name: Check main landmarks in page sources
+        run: node scripts/check-landmarks.mjs
+
+  build:
+    name: Next.js build
+    runs-on: ubuntu-latest
+    needs: static-checks
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      # Dummy values only. CI must never use production credentials.
+      NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_dummy
+      NEXT_PUBLIC_CONVEX_URL: https://example.convex.cloud
+      SUPABASE_AUTH_ISSUER: https://example.supabase.co/auth/v1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: next build
+        run: npx next build
+      - name: Check exactly one main landmark per prerendered page
+        run: node scripts/check-landmarks.mjs --built
