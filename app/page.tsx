@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import PageShell from "./components/PageShell";
 import ModuleLogo from "./components/ModuleLogo";
 import { ArrowRight, BookOpen, BriefcaseBusiness, LifeBuoy, Search, Sparkles, Droplets, Accessibility, Palette, Bell } from "lucide-react";
