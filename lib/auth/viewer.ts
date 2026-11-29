@@ -10,19 +10,34 @@ export async function getViewer() {
   const userId = (auth?.claims?.sub as string | undefined) ?? null;
   if (!userId) return { supabase, userId: null, grants: [] as RoleGrant[] };
 
-  const { data: rows } = await supabase.from("user_roles").select("initiative, roles(name)").eq("user_id", userId);
-  const grants = (rows ?? []).flatMap((row) => {
-    const roles = row.roles as { name: string } | { name: string }[] | null;
-    const names = Array.isArray(roles) ? roles.map((r) => r.name) : roles ? [roles.name] : [];
-    return names.map((name) => ({ name, initiative: (row.initiative as string | null) ?? null }));
+  // Two role models exist: the repo's (role_id -> public.roles, plus initiative)
+  // and production's (a plain "role" text column, no roles table). Read every
+  // column and support both.
+  const { data: rows } = await supabase.from("user_roles").select("*").eq("user_id", userId);
+  const list = (rows ?? []) as Record<string, unknown>[];
+  const roleIds = list.map((r) => r.role_id).filter((v) => v != null);
+  let names: Record<string, string> = {};
+  if (roleIds.length) {
+    const { data } = await supabase.from("roles").select("id,name").in("id", roleIds as string[]);
+    names = Object.fromEntries((data ?? []).map((r) => [String(r.id), String(r.name)]));
+  }
+  const grants: RoleGrant[] = list.flatMap((row) => {
+    const name = typeof row.role === "string" ? row.role : row.role_id != null ? names[String(row.role_id)] : undefined;
+    return name ? [{ name, initiative: typeof row.initiative === "string" ? row.initiative : null }] : [];
   });
   return { supabase, userId, grants };
 }
 
-export const isStaff = (grants: RoleGrant[]) => grants.some((g) => g.name === "moderator" || g.name === "super_admin");
+const STAFF = ["moderator", "super_admin", "admin"];
+const COORDINATOR = ["initiative_coordinator", "coordinator"];
+
+export const isStaff = (grants: RoleGrant[]) => grants.some((g) => STAFF.includes(g.name));
+export const isCoordinator = (grants: RoleGrant[]) => grants.some((g) => STAFF.includes(g.name) || COORDINATOR.includes(g.name));
 
 export const coordinatesInitiative = (grants: RoleGrant[], initiative: string) =>
-  isStaff(grants) || grants.some((g) => g.name === "initiative_coordinator" && g.initiative === initiative);
+  isStaff(grants) ||
+  // A coordinator role with no initiative (production's role model) covers every initiative.
+  grants.some((g) => COORDINATOR.includes(g.name) && (g.initiative === null || g.initiative === initiative));
 
 /**
  * Server-side gate for coordinator workspaces. Signed-out visitors go to sign-in,
