@@ -44,7 +44,7 @@ function Callback() {
   return (
     <main className="auth">
       <div className="authcard">
-        <div className="mark big">SFI</div>
+        <img className="auth-logo" src="/logos/sfi-cusat.png" alt="SFI CUSAT" width={52} height={52} />
         {error ? (
           <>
             <h1>That link didn&apos;t work</h1>

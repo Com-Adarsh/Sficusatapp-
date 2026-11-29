@@ -1,10 +1,10 @@
 import { redirect } from "next/navigation";
 import PageShell from "../components/PageShell";
-import { createServerClient } from "@/lib/supabase/server";
+import { getViewer } from "@/lib/auth/viewer";
 
 type Workspace = { title: string; href: string; description: string; initiative?: string };
 
-const COORDINATOR_ROLES = ["initiative_coordinator", "moderator", "super_admin"];
+const COORDINATOR_ROLES = ["initiative_coordinator", "coordinator", "moderator", "super_admin", "admin"];
 
 const WORKSPACES: Workspace[] = [
   { title: "Aashraya coordinator", href: "/aashraya/coordinator", description: "Blood requests, donor matching and camps.", initiative: "aashraya" },
@@ -16,26 +16,14 @@ const WORKSPACES: Workspace[] = [
 ];
 
 export default async function CoordinatorHome() {
-  const supabase = await createServerClient();
-  const { data: auth } = await supabase.auth.getClaims();
-  if (!auth?.claims) redirect("/sign-in?next=/coordinator");
-
-  // RLS only lets a user read their own role rows, so this is scoped to the viewer.
-  const { data: rows } = await supabase
-    .from("user_roles")
-    .select("initiative, roles(name)")
-    .eq("user_id", auth.claims.sub);
-
-  const grants = (rows ?? []).flatMap((row) => {
-    const roles = row.roles as { name: string } | { name: string }[] | null;
-    const names = Array.isArray(roles) ? roles.map((r) => r.name) : roles ? [roles.name] : [];
-    return names.map((name) => ({ name, initiative: row.initiative as string | null }));
-  }).filter((g) => COORDINATOR_ROLES.includes(g.name));
-
+  const viewer = await getViewer();
+  if (!viewer.userId) redirect("/sign-in?next=/coordinator");
+  const grants = viewer.grants.filter((g) => COORDINATOR_ROLES.includes(g.name));
   if (grants.length === 0) redirect("/403");
 
-  const isStaff = grants.some((g) => g.name === "moderator" || g.name === "super_admin");
+  const isStaff = grants.some((g) => g.name === "moderator" || g.name === "super_admin" || g.name === "admin");
   const initiatives = new Set(grants.map((g) => g.initiative).filter(Boolean));
+  // initiatives.size === 0 means the role has no initiative scope (production model).
   const visible = isStaff
     ? WORKSPACES
     : WORKSPACES.filter((w) => w.initiative && (initiatives.size === 0 || initiatives.has(w.initiative)));

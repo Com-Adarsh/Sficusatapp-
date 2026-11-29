@@ -19,6 +19,21 @@ type ImageInput = {
   mediaType: "image/jpeg" | "image/png" | "image/gif" | "image/webp";
 };
 
+const DAILY_LIMIT = 20;
+/**
+ * Fallback limiter used only when the Convex quota function is unavailable.
+ * It is per server instance, so it is a best-effort cap, not a hard one.
+ */
+const fallbackUsage = new Map<string, { day: string; count: number }>();
+function fallbackQuota(userId: string) {
+  const day = new Date().toISOString().slice(0, 10);
+  const entry = fallbackUsage.get(userId);
+  const count = entry && entry.day === day ? entry.count : 0;
+  if (count >= DAILY_LIMIT) return { allowed: false, remaining: 0, limit: DAILY_LIMIT };
+  fallbackUsage.set(userId, { day, count: count + 1 });
+  return { allowed: true, remaining: DAILY_LIMIT - count - 1, limit: DAILY_LIMIT };
+}
+
 function json(data: unknown, status = 200) {
   return Response.json(data, {
     status,
@@ -28,10 +43,6 @@ function json(data: unknown, status = 200) {
 
 export async function POST(req: Request) {
   try {
-    if (!process.env.NEXT_PUBLIC_CONVEX_URL) {
-      return json({ error: "AI backend is not configured yet." }, 503);
-    }
-
     const supabase = await createSupabaseServerClient();
     const { data: userData, error: userError } = await supabase.auth.getUser();
     if (userError || !userData.user) {
@@ -80,10 +91,21 @@ export async function POST(req: Request) {
       }
     }
 
-    const convex = new ConvexHttpClient(process.env.NEXT_PUBLIC_CONVEX_URL);
-    convex.setAuth(accessToken);
+    // Convex holds the daily quota and the academic profile. If the Convex
+    // deployment is missing those functions, the assistant still works with a
+    // fallback limiter and without profile context instead of failing outright.
+    const convexUrl = process.env.NEXT_PUBLIC_CONVEX_URL;
+    const convex = convexUrl ? new ConvexHttpClient(convexUrl) : null;
+    convex?.setAuth(accessToken);
 
-    const quota = await convex.mutation(anyApi.ai.consumeDailyQuota, {});
+    let quota: { allowed: boolean; remaining: number; limit: number };
+    try {
+      if (!convex) throw new Error("Convex not configured");
+      quota = await convex.mutation(anyApi.ai.consumeDailyQuota, {});
+    } catch (error) {
+      console.warn("AI quota: Convex unavailable, using fallback limiter", error instanceof Error ? error.message : error);
+      quota = fallbackQuota(userData.user.id);
+    }
     if (!quota.allowed) {
       return json({
         error: "You have reached today's AI message limit. Try again tomorrow.",
@@ -92,8 +114,15 @@ export async function POST(req: Request) {
       }, 429);
     }
 
-    await convex.mutation(anyApi.platform.bootstrap, {});
-    const profile = await convex.query(anyApi.platform.myAcademicProfile, {});
+    let profile: { programme?: string | null; semester?: number | null } | null = null;
+    try {
+      if (convex) {
+        await convex.mutation(anyApi.platform.bootstrap, {});
+        profile = await convex.query(anyApi.platform.myAcademicProfile, {});
+      }
+    } catch {
+      profile = null;
+    }
 
     const programme = profile?.programme ?? "not specified";
     const semester = profile?.semester ? String(profile.semester) : "not specified";
@@ -151,6 +180,10 @@ export async function POST(req: Request) {
     });
   } catch (error) {
     console.error("AI route error", error);
+    const message = error instanceof Error ? error.message : "";
+    if (/api key|unauthorized|authentication|gateway|credential|OIDC/i.test(message)) {
+      return json({ error: "The study assistant is not configured on the server yet (AI provider credentials are missing)." }, 503);
+    }
     return json({ error: "The study assistant is temporarily unavailable. Please try again." }, 500);
   }
 }

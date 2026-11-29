@@ -38,8 +38,21 @@ function loadScript(): Promise<void> {
 
 export const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
 
-/** True when the Turnstile widget will render, so forms know to require a token. */
+/** True when the Turnstile widget will render. */
 export const turnstileRequired = Boolean(TURNSTILE_SITE_KEY);
+
+/**
+ * Forms never block on a missing token in the browser: if the widget fails to
+ * load (ad blockers, a hostname missing from the Turnstile allow-list, strict
+ * privacy settings), blocking would lock students out even when Supabase has
+ * CAPTCHA switched off. Supabase enforces CAPTCHA server-side when it is on,
+ * and this turns its rejection into an actionable message.
+ */
+export function authErrorMessage(message: string) {
+  return /captcha/i.test(message)
+    ? "The security check did not complete. Please wait for it to finish (or disable any blocker for challenges.cloudflare.com) and try again."
+    : message;
+}
 
 /**
  * Cloudflare Turnstile widget. Tokens are single-use: remount it (change its
