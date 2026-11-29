@@ -4,6 +4,7 @@ import { listPapers } from "@/lib/cbt-server";
 import { CBT_BASE, SUBJECT_LABEL, formatDuration, paperLabel, type PaperOverview } from "@/lib/cbt";
 import { pageMetadata } from "@/lib/seo";
 import ResumeBanner from "./_components/ResumeBanner";
+import FeatureIcon from "@/app/components/FeatureIcon";
 
 export const dynamic = "force-dynamic";
 
@@ -62,9 +63,9 @@ export default async function CBT() {
         <div className="shell">
           <ResumeBanner papers={papers} />
           <div className="grid3 cbtx-features">
-            <article className="card"><h3>Mock exam</h3><p>The full paper against the clock, with section tabs, a question palette, mark-for-review, pause and resume. It submits itself when time is up.</p></article>
-            <article className="card"><h3>Practice mode</h3><p>One question at a time, by subject, in paper order or shuffled. You see straight away whether you are right, with a worked solution.</p></article>
-            <article className="card"><h3>Score analysis</h3><p>Total and subject-wise scores, accuracy, time used and a full answer review. Signed-in students keep every attempt in My results.</p></article>
+            <article className="card"><FeatureIcon name="schedule" /><h3>Mock exam</h3><p>The full paper against the clock, with section tabs, a question palette, mark-for-review, pause and resume. It submits itself when time is up.</p></article>
+            <article className="card"><FeatureIcon name="notes" /><h3>Practice mode</h3><p>One question at a time, by subject, in paper order or shuffled. You see straight away whether you are right, with a worked solution.</p></article>
+            <article className="card"><FeatureIcon name="results" /><h3>Score analysis</h3><p>Total and subject-wise scores, accuracy, time used and a full answer review. Signed-in students keep every attempt in My results.</p></article>
           </div>
         </div>
       </section>
