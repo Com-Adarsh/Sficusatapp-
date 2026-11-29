@@ -3,16 +3,14 @@
 import PageShell from "../components/PageShell";
 import { api } from "@/lib/convex-api";
 import { useQuery } from "convex/react";
-import { ArrowRight, BookOpen, BriefcaseBusiness, CircleHelp, GraduationCap, Search, Sparkles } from "lucide-react";
+import { ArrowRight, BookOpen, BriefcaseBusiness, LifeBuoy, Sparkles, UserRound } from "lucide-react";
 
 const actions = [
-  ["Ask Study AI", "/ai", Sparkles],
-  ["Find notes & PYQs", "/resources", BookOpen],
-  ["Academic Helpdesk", "/support/helpdesk/academic", CircleHelp],
-  ["Scholarships", "/scholarships", GraduationCap],
-  ["Opportunities", "/opportunities", BriefcaseBusiness],
-  ["Search campus", "/search", Search],
-] as const;
+  ["Ask Study AI", "/ai", <Sparkles size={18} />],
+  ["Find notes", "/resources", <BookOpen size={18} />],
+  ["Opportunities", "/opportunities", <BriefcaseBusiness size={18} />],
+  ["Academic helpdesk", "/support/helpdesk/academic", <LifeBuoy size={18} />],
+];
 
 export default function Dashboard() {
   const profile = useQuery(api.platform.myAcademicProfile);
@@ -22,101 +20,60 @@ export default function Dashboard() {
 
   return (
     <PageShell>
-      <section className="hero compact">
+      <section className="pro-dashboard-hero">
         <div className="shell">
-          <div className="eyebrow">Student dashboard</div>
-          <h1>Your campus, <em>in one place.</em></h1>
-          <p>
-            Your academic profile connects the services you use most — learning,
-            support, opportunities and student initiatives.
-          </p>
+          <div className="pro-dashboard-top">
+            <div>
+              <span className="pro-overline">Student dashboard</span>
+              <h1>{profile?.fullName ? <>Good to see you, <em>{profile.fullName.split(" ")[0]}.</em></> : <>Your <em>student workspace.</em></>}</h1>
+              <p>{profile?.programme ? academicLabel : "Set your academic profile once to personalise the platform."}</p>
+            </div>
+            <a className="pro-avatar pro-avatar-large" href="/profile" aria-label="Open profile"><UserRound size={22}/></a>
+          </div>
+          {!profile?.programme && (
+            <a className="pro-profile-prompt" href="/profile">
+              <span className="pro-prompt-icon"><UserRound size={19}/></span>
+              <span><strong>Complete your academic profile</strong><small>Department, programme, semester and scheme</small></span>
+              <ArrowRight size={17}/>
+            </a>
+          )}
         </div>
       </section>
 
-      <section className="section" style={{ paddingTop: 10 }}>
-        <div className="shell">
-          <div className="dashboard-pro">
-            <div className="dashboard-welcome">
-              <div className="eyebrow">Welcome back</div>
-              <h2>{profile?.fullName || "CUSAT student"}</h2>
-              <p>
-                {profile?.programme
-                  ? "Your academic context is ready. Use the shortcuts below to continue where you left off."
-                  : "Set up your academic profile once to make resources, helpdesk and future AI features more relevant to you."}
-              </p>
+      <main className="shell pro-main pro-dashboard-main">
+        <section className="pro-section">
+          <div className="pro-section-head"><div><span className="pro-overline">Quick access</span><h2>What are you working on?</h2></div></div>
+          <div className="pro-action-grid">
+            {actions.map(([title, href, icon]) => (
+              <a href={href as string} key={title as string} className="pro-action-card">
+                <span className="pro-action-icon">{icon}</span><span><strong>{title}</strong><small>Open module</small></span><ArrowRight size={16}/>
+              </a>
+            ))}
+          </div>
+        </section>
 
-              <div className="dashboard-profile">
-                <div className="dashboard-avatar">
-                  {(profile?.fullName || "C").trim().charAt(0).toUpperCase()}
-                </div>
-                <div>
-                  <small>Academic profile</small>
-                  <strong>{academicLabel}</strong>
-                </div>
-              </div>
-
-              <div className="actions" style={{ marginTop: 17 }}>
-                <a className="btn primary" href="/profile">
-                  {profile?.programme ? "Edit profile" : "Set up profile"} <ArrowRight size={15} />
-                </a>
-                <a className="btn" href="/ai">Open Study AI</a>
+        <section className="pro-section">
+          <div className="pro-section-head"><div><span className="pro-overline">My academics</span><h2>Your academic snapshot</h2></div><a href="/profile">Edit <ArrowRight size={15}/></a></div>
+          <div className="pro-academic-grid">
+            <div className="pro-academic-main">
+              <div className="pro-academic-badge">ACADEMIC PROFILE</div>
+              <h3>{academicLabel}</h3>
+              <p>{profile?.departmentId ? "Your department and programme context can power personalised resources and future AI study tools." : "Choose your department, programme, semester and scheme to unlock personalised academic features."}</p>
+              <div className="pro-meta-row">
+                <span><b>{profile?.semester ?? "—"}</b>Semester</span>
+                <span><b>{profile?.year ?? "—"}</b>Year</span>
+                <span><b>{profile?.scheme ?? "—"}</b>Scheme</span>
               </div>
             </div>
-
-            <div className="dashboard-panel">
-              <div className="dashboard-panel-head">
-                <div>
-                  <h3>Academic context</h3>
-                  <p>Used to personalise your student experience.</p>
-                </div>
-                <a href="/profile" className="reference-text-link">Edit</a>
-              </div>
-
-              <div className="dashboard-profile-grid">
-                <div className="dashboard-mini">
-                  <span>Programme</span>
-                  <strong>{profile?.programme || "Not set"}</strong>
-                </div>
-                <div className="dashboard-mini">
-                  <span>Semester</span>
-                  <strong>{profile?.semester ? "Semester " + profile.semester : "Not set"}</strong>
-                </div>
-                <div className="dashboard-mini">
-                  <span>Scheme</span>
-                  <strong>{profile?.scheme || "Not set"}</strong>
-                </div>
-              </div>
-
-              <div className="dashboard-foundation">
-                <strong>One profile. Many services.</strong>
-                <p>These details can power department-aware resources, helpdesk routing and subject-specific Study AI without repeatedly asking you for the same information.</p>
-              </div>
+            <div className="pro-academic-side">
+              <span className="pro-side-icon"><Sparkles size={20}/></span>
+              <strong>Study AI</strong>
+              <p>Ask questions with your programme and semester context.</p>
+              <a href="/ai">Open assistant <ArrowRight size={15}/></a>
             </div>
           </div>
-
-          <div className="dashboard-panel" style={{ marginTop: 16 }}>
-            <div className="dashboard-panel-head">
-              <div>
-                <h3>Quick actions</h3>
-                <p>Common student tasks, without digging through menus.</p>
-              </div>
-            </div>
-            <div className="dashboard-action-grid">
-              {actions.map(([title, href, Icon]) => (
-                <a className="dashboard-action" href={href} key={title}>
-                  <span style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                    <span className="icon" style={{ width: 34, height: 34, margin: 0 }}>
-                      <Icon size={16} aria-hidden="true" />
-                    </span>
-                    <strong>{title}</strong>
-                  </span>
-                  <span><ArrowRight size={16} aria-hidden="true" /></span>
-                </a>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
+        </section>
+      </main>
     </PageShell>
   );
 }

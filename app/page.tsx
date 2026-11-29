@@ -2,157 +2,105 @@ import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import PageShell from "./components/PageShell";
 import ModuleLogo from "./components/ModuleLogo";
-import {
-  ArrowRight,
-  BookOpen,
-  BriefcaseBusiness,
-  CircleHelp,
-  Droplets,
-  LifeBuoy,
-  Search,
-  ShieldCheck,
-  Sparkles,
-  UserRound,
-} from "lucide-react";
+import { ArrowRight, BookOpen, BriefcaseBusiness, LifeBuoy, Search, Sparkles, Droplets, Accessibility, Palette, Bell } from "lucide-react";
 import type { ReactNode } from "react";
 
-export const metadata: Metadata = pageMetadata(
-  "SFI CUSAT Student Platform for Campus Life and Resources",
-  "Explore student resources, support, opportunities and campus initiatives for CUSAT students through the SFI CUSAT digital platform.",
-  "/",
-);
-
-const websiteJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  name: "SFI CUSAT Digital Student Platform",
-  url: "https://sficusatapp.vercel.app",
-};
-
-const services: Array<[string, string, string, ReactNode]> = [
-  ["Learn", "Notes, question papers and academic resources.", "/resources", <BookOpen size={21} />],
-  ["Student Support", "Academic, hostel and student helpdesk services.", "/support", <LifeBuoy size={21} />],
-  ["SCHOLARX", "Scholarships, internships, jobs and fellowships.", "/opportunities", <BriefcaseBusiness size={21} />],
-  ["Study AI", "Ask questions with your programme and semester context.", "/ai", <Sparkles size={21} />],
+const services: Array<{title:string; description:string; href:string; icon:ReactNode; tone:string}> = [
+  { title:"Learn", description:"Notes, PYQs, syllabus and verified academic resources.", href:"/resources", icon:<BookOpen size={21} />, tone:"blue" },
+  { title:"Study AI", description:"Ask questions, understand concepts and study with context.", href:"/ai", icon:<Sparkles size={21} />, tone:"violet" },
+  { title:"Support", description:"Academic, hostel and student support in one place.", href:"/support", icon:<LifeBuoy size={21} />, tone:"green" },
+  { title:"Explore", description:"Scholarships, internships, jobs and opportunities.", href:"/opportunities", icon:<BriefcaseBusiness size={21} />, tone:"amber" },
 ];
 
-const initiatives: Array<[string, string, string, string]> = [
-  ["Aashraya", "Blood donation support", "Request blood, register as a donor or find donation camps.", "/aashraya"],
-  ["Sahayi", "Scribe & accessibility support", "Request a scribe or join the volunteer network.", "/sahayi"],
-  ["Samskara", "Culture & creativity", "Events, competitions, magazine, gallery and volunteers.", "/samskara"],
+const initiatives = [
+  { name:"Aashraya", title:"Blood donation", description:"Request blood, register as a donor or find support.", href:"/aashraya", icon:<Droplets size={21} />, tone:"red" },
+  { name:"Sahayi", title:"Accessibility", description:"Request a scribe or join the volunteer network.", href:"/sahayi", icon:<Accessibility size={21} />, tone:"teal" },
+  { name:"Samskara", title:"Culture & creativity", description:"Discover events, competitions, magazine and volunteers.", href:"/samskara", icon:<Palette size={21} />, tone:"purple" },
 ];
 
 export default function Home() {
   return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
-      />
-      <PageShell>
-      <section className="reference-hero">
+    <PageShell>
+      <section className="pro-home-hero">
         <div className="shell">
-          <span className="reference-pill">SFI CUSAT · Digital Student Platform</span>
-          <h1>Everything you need for <em>campus life.</em></h1>
-          <p>
-            A single student-first place for learning, support, opportunities and
-            community services across CUSAT.
-          </p>
-
-          <div className="reference-search">
-            <Search size={18} aria-hidden="true" />
-            <input aria-label="Search the platform" placeholder="Search notes, services, departments, scholarships…" />
-            <span style={{ marginLeft: "auto", color: "#8a929c", fontSize: 11 }}>⌘ K</span>
+          <div className="pro-welcome-row">
+            <div>
+              <span className="pro-kicker"><span className="pro-status-dot" /> Student-run platform</span>
+              <h1>Everything you need for <em>CUSAT.</em></h1>
+              <p>Study smarter, get support, discover opportunities and access student initiatives from one place.</p>
+            </div>
+            <a className="pro-avatar-link" href="/profile" aria-label="Open profile"><CircleUser /></a>
           </div>
 
-          <div className="reference-tags">
-            <span>Department-aware</span>
-            <span>Mobile first</span>
-            <span>English · മലയാളം</span>
+          <a className="pro-search" href="/search">
+            <Search size={19} aria-hidden="true" />
+            <span>Search notes, services, opportunities…</span>
+            <kbd>⌘ K</kbd>
+          </a>
+
+          <div className="pro-quick-strip">
+            <a href="/ai"><Sparkles size={17} /><span>Ask AI</span></a>
+            <a href="/resources"><BookOpen size={17} /><span>Find notes</span></a>
+            <a href="/aashraya/request"><Droplets size={17} /><span>Need blood</span></a>
+            <a href="/support"><LifeBuoy size={17} /><span>Get help</span></a>
           </div>
         </div>
       </section>
 
-      <div className="shell reference-main">
-        <a className="reference-sos" href="/aashraya/request">
-          <span className="sos-title"><Droplets size={17} /> Need blood urgently?</span>
-          <span>Post a request to Aashraya <ArrowRight size={16} /></span>
-        </a>
-
-        <section className="reference-section" aria-labelledby="services-title">
-          <div className="reference-section-head">
-            <div>
-              <h2 id="services-title">What do you need?</h2>
-              <p>Start with a service instead of navigating a complicated menu.</p>
-            </div>
-            <a className="reference-text-link" href="/search">Search all <ArrowRight size={14} /></a>
+      <main className="shell pro-main">
+        <section className="pro-section">
+          <div className="pro-section-head">
+            <div><span className="pro-overline">Core services</span><h2>What do you need?</h2></div>
+            <a href="/search">View all <ArrowRight size={15} /></a>
           </div>
-
-          <div className="reference-grid">
-            {services.map(([title, description, href, icon]) => (
-              <a className="reference-card" href={href} key={title}>
-                {title === "SCHOLARX" ? (
-                  <ModuleLogo type="scholarx" size="sm" />
-                ) : (
-                  <span className="reference-card-icon">{icon}</span>
-                )}
-                <h3>{title}</h3>
-                <p>{description}</p>
-                <span className="reference-card-link">Open <ArrowRight size={14} /></span>
+          <div className="pro-service-grid">
+            {services.map((service) => (
+              <a className={`pro-service-card pro-tone-${service.tone}`} href={service.href} key={service.title}>
+                <span className="pro-service-icon">{service.icon}</span>
+                <div><h3>{service.title}</h3><p>{service.description}</p></div>
+                <span className="pro-card-arrow"><ArrowRight size={16} /></span>
               </a>
             ))}
           </div>
         </section>
 
-        <section className="reference-section" aria-labelledby="initiatives-title">
-          <div className="reference-section-head">
-            <div>
-              <h2 id="initiatives-title">Student initiatives</h2>
-              <p>Useful campus services, presented as clear modules.</p>
+        <section className="pro-feature-card">
+          <div className="pro-feature-copy">
+            <span className="pro-overline">Study smarter</span>
+            <h2>Your academic context, connected.</h2>
+            <p>Save your CUSAT department, programme and semester once. Resources, AI and future student services can use that context automatically.</p>
+            <div className="pro-feature-actions">
+              <a className="pro-button pro-button-primary" href="/profile">Set up profile <ArrowRight size={16}/></a>
+              <a className="pro-button pro-button-light" href="/resources">Browse resources</a>
             </div>
           </div>
+          <div className="pro-feature-art" aria-hidden="true"><Sparkles size={54}/><span>Academic<br/>workspace</span></div>
+        </section>
 
-          <div className="reference-grid">
-            {initiatives.map(([name, title, description, href]) => (
-              <a
-                className={`reference-card reference-initiative ${name === "Sahayi" ? "reference-teal" : name === "Samskara" ? "reference-amber" : ""}`}
-                href={href}
-                key={name}
-              >
-                <span className="reference-module">{name}</span>
-                <h3>{title}</h3>
-                <p>{description}</p>
-                <span className="reference-card-link">Open module <ArrowRight size={14} /></span>
+        <section className="pro-section">
+          <div className="pro-section-head">
+            <div><span className="pro-overline">Student life</span><h2>Built around students</h2></div>
+          </div>
+          <div className="pro-initiative-grid">
+            {initiatives.map((item) => (
+              <a className={`pro-initiative-card pro-init-${item.tone}`} href={item.href} key={item.name}>
+                <div className="pro-initiative-top"><span className="pro-service-icon">{item.icon}</span><ArrowRight size={17}/></div>
+                <span className="pro-initiative-label">{item.name}</span>
+                <h3>{item.title}</h3><p>{item.description}</p>
               </a>
             ))}
           </div>
         </section>
 
-        <section className="reference-section">
-          <div className="reference-quick">
-            <div>
-              <span className="reference-pill"><Sparkles size={13} /> Personal student space</span>
-              <h2>Set up your academic profile</h2>
-              <p>
-                Save your department, programme, scheme and semester once. The
-                platform can then use that context across resources, support and AI.
-              </p>
-              <div className="reference-actions">
-                <a className="reference-button primary" href="/profile"><UserRound size={15} /> Set up profile</a>
-                <a className="reference-button" href="/resources"><BookOpen size={15} /> Find resources</a>
-              </div>
-            </div>
-            <div className="reference-note">
-              <ShieldCheck size={19} />
-              <div>
-                <strong>Student-run platform</strong>
-                <p>Run by SFI CUSAT. Not an official website of Cochin University of Science and Technology.</p>
-              </div>
-            </div>
-          </div>
+        <section className="pro-trust">
+          <div className="pro-trust-icon"><Bell size={19}/></div>
+          <div><strong>Student-run, not an official CUSAT website.</strong><p>SFI CUSAT maintains this platform for student services and initiatives. Official university decisions and notices remain with CUSAT.</p></div>
         </section>
-      </div>
-      </PageShell>
-    </>
+      </main>
+    </PageShell>
   );
+}
+
+function CircleUser() {
+  return <span style={{display:"grid",placeItems:"center"}}><span className="pro-avatar">S</span></span>;
 }
