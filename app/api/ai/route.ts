@@ -2,6 +2,7 @@ import { generateText, type ModelMessage } from "ai";
 import { ConvexHttpClient } from "convex/browser";
 import { anyApi } from "convex/server";
 import { createClient as createSupabaseServerClient } from "@/lib/supabase/server";
+import { PROFILE_COLUMNS, rowToProfile, type ProfileRow } from "@/lib/profile";
 
 const MODEL = process.env.AI_MODEL || "anthropic/claude-haiku-5.5";
 const MAX_MESSAGES = 12;
@@ -114,12 +115,15 @@ export async function POST(req: Request) {
       }, 429);
     }
 
+    // The academic profile lives in Supabase public.profiles (own row via RLS).
     let profile: { programme?: string | null; semester?: number | null } | null = null;
     try {
-      if (convex) {
-        await convex.mutation(anyApi.platform.bootstrap, {});
-        profile = await convex.query(anyApi.platform.myAcademicProfile, {});
-      }
+      const { data: row } = await supabase
+        .from("profiles")
+        .select(PROFILE_COLUMNS)
+        .eq("id", userData.user.id)
+        .maybeSingle<ProfileRow>();
+      profile = row ? rowToProfile(row) : null;
     } catch {
       profile = null;
     }

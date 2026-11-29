@@ -55,7 +55,7 @@ export default function Register() {
       password,
       options: {
         data: { full_name: name, roll_number: roll },
-        emailRedirectTo: authCallbackUrl("/profile"),
+        emailRedirectTo: authCallbackUrl("/dashboard"),
         captchaToken: captchaToken || undefined,
       },
     });
@@ -72,7 +72,8 @@ export default function Register() {
       setRollTaken(taken);
       setError(taken ? ROLL_NUMBER_TAKEN_MESSAGE : authErrorMessage(error.message));
     } else if (data.session) {
-      window.location.href = "/profile";
+      // The dashboard sends students with an unfinished profile to setup first.
+      window.location.href = "/dashboard";
       return;
     } else {
       setMessage("Account created. Check your email to verify your account, then sign in.");

@@ -1,55 +1,65 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useOptionalConvex } from "@/app/ConvexClientProvider";
-import { api } from "@/lib/convex-api";
 import { createClient } from "@/lib/supabase/client";
+import { PROFILE_COLUMNS, rowToProfile, type AcademicProfile, type ProfileRow } from "@/lib/profile";
 
-export type AcademicProfile = {
-  fullName: string;
-  studentId?: string | null;
-  rollNumber?: string | null;
-  departmentId?: string | null;
-  programme?: string | null;
-  semester?: number | null;
-  year?: number | null;
-  scheme?: string | null;
-  campus?: string | null;
-};
+export type { AcademicProfile } from "@/lib/profile";
 
 export type ProfileState =
   | { status: "loading" }
   | { status: "signed-out" }
   | { status: "unavailable"; message: string }
-  | { status: "ready"; profile: AcademicProfile | null; email: string | null };
+  | { status: "ready"; profile: AcademicProfile; email: string | null; exists: boolean };
 
 /**
- * Loads the signed-in student's academic profile from Convex without throwing.
- * `useQuery` from convex/react throws into the React tree when a function is
- * missing on the deployment, which blanks the whole page. Calling the client
- * directly lets pages show an "unavailable" state instead.
+ * Loads the signed-in student's academic profile from Supabase public.profiles.
+ * Row level security only returns the viewer's own row. A missing row (an
+ * account created before the signup trigger existed) is treated as an empty
+ * profile; saving creates it.
  */
 export function useAcademicProfile(): ProfileState & { reload: () => void } {
-  const convex = useOptionalConvex();
   const [state, setState] = useState<ProfileState>({ status: "loading" });
   const [nonce, setNonce] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const { data } = await createClient().auth.getUser();
+      const supabase = createClient();
+      const { data, error: authError } = await supabase.auth.getUser();
       if (cancelled) return;
-      if (!data.user) return setState({ status: "signed-out" });
-      if (!convex) return setState({ status: "unavailable", message: "The profile service is not configured." });
-      try {
-        const profile = (await convex.query(api.platform.myAcademicProfile, {})) as AcademicProfile | null;
-        if (!cancelled) setState({ status: "ready", profile, email: data.user.email ?? null });
-      } catch {
-        if (!cancelled) setState({ status: "unavailable", message: "The profile service is temporarily unavailable." });
+      if (!data.user) {
+        // A network failure is not the same as being signed out.
+        if (authError && !/session|jwt|auth/i.test(authError.message)) {
+          return setState({ status: "unavailable", message: "Could not reach the sign-in service." });
+        }
+        return setState({ status: "signed-out" });
       }
-    })();
+      const user = data.user;
+      const metaName = typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name : "";
+      const { data: row, error } = await supabase
+        .from("profiles")
+        .select(PROFILE_COLUMNS)
+        .eq("id", user.id)
+        .maybeSingle<ProfileRow>();
+      if (cancelled) return;
+      if (error) {
+        return setState({ status: "unavailable", message: "Your profile could not be loaded." });
+      }
+      const profile = rowToProfile(
+        row ?? {
+          id: user.id, full_name: null, student_id: null,
+          roll_number: typeof user.user_metadata?.roll_number === "string" ? user.user_metadata.roll_number : null,
+          department_id: null, programme_id: null, semester: null, year_of_study: null, scheme: null, campus: null,
+        },
+        metaName,
+      );
+      setState({ status: "ready", profile, email: user.email ?? null, exists: Boolean(row) });
+    })().catch(() => {
+      if (!cancelled) setState({ status: "unavailable", message: "Could not reach the server." });
+    });
     return () => { cancelled = true; };
-  }, [convex, nonce]);
+  }, [nonce]);
 
   return { ...state, reload: () => setNonce((n) => n + 1) };
 }
