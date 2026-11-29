@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { authCallbackUrl } from "@/lib/auth/redirect";
-import { normalizeRollNumber, ROLL_NUMBER_TAKEN_MESSAGE } from "@/lib/auth/roll-number";
+import Turnstile, { turnstileRequired } from "../components/Turnstile";
 
 export default function Register() {
   const [name, setName] = useState("");
@@ -14,7 +13,8 @@ export default function Register() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-  const [rollTaken, setRollTaken] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState("");
+  const [captchaKey, setCaptchaKey] = useState(0);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -28,6 +28,10 @@ export default function Register() {
     }
     if (password !== confirm) {
       setError("Passwords do not match.");
+      return;
+    }
+    if (turnstileRequired && !captchaToken) {
+      setError("Please complete the security check.");
       return;
     }
 
@@ -47,11 +51,9 @@ export default function Register() {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: {
-        data: { full_name: name, roll_number: roll },
-        emailRedirectTo: authCallbackUrl("/profile"),
-      },
+      options: { data: { full_name: name }, captchaToken: captchaToken || undefined },
     });
+    setCaptchaKey((k) => k + 1);
 
     if (error) {
       // A duplicate caught by the signup trigger surfaces as a generic database
@@ -85,7 +87,8 @@ export default function Register() {
           <label>CUSAT email<input value={email} onChange={(e) => setEmail(e.target.value)} type="email" required placeholder="you@cusat.ac.in" /></label>
           <label>Password<input value={password} onChange={(e) => setPassword(e.target.value)} type="password" minLength={8} required /></label>
           <label>Confirm password<input value={confirm} onChange={(e) => setConfirm(e.target.value)} type="password" minLength={8} required /></label>
-          {error && <div className="notice"><div className="icon" style={{ margin: 0 }}>!</div><div><strong>{rollTaken ? "Already registered" : "Registration failed"}</strong><p>{error}</p>{rollTaken && <p><a href="/sign-in" style={{ color: "var(--red)", fontWeight: 700 }}>Sign in</a> · <a href="/forgot-password" style={{ color: "var(--red)", fontWeight: 700 }}>Forgot password?</a></p>}</div></div>}
+          <Turnstile key={captchaKey} onToken={setCaptchaToken} action="register" />
+          {error && <div className="notice"><div className="icon" style={{ margin: 0 }}>!</div><div><strong>Registration failed</strong><p>{error}</p></div></div>}
           {message && <div className="notice"><div className="icon" style={{ margin: 0 }}>✓</div><div><strong>Check your email</strong><p>{message}</p></div></div>}
           <button className="btn primary" disabled={busy}>{busy ? "Creating account…" : "Create account"}</button>
         </form>
