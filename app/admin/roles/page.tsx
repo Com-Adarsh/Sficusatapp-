@@ -49,7 +49,7 @@ export default function RolesAdmin() {
     const { error } = await createClient().rpc("academic_assign_coordinator", { p_department_key: dept, p_email: coordEmail });
     setBusy(null);
     if (error) return setCoordMsg({ kind: "error", text: rpcMessage(error) });
-    setCoordMsg({ kind: "success", text: `${coordEmail.trim()} can now edit ${CUSAT_DEPARTMENT_BY_ID[dept]?.name ?? dept} and record its attendance.` });
+    setCoordMsg({ kind: "success", text: `${coordEmail.trim()} can now edit ${CUSAT_DEPARTMENT_BY_ID[dept]?.name ?? dept}.` });
     setCoordEmail("");
     void load();
   }
@@ -90,7 +90,7 @@ export default function RolesAdmin() {
           <a className="back" href="/admin">← Operations workspace</a>
           <div className="eyebrow" style={{ marginTop: 14 }}>Admin · Access</div>
           <h1>Coordinators and <em>moderators.</em></h1>
-          <p>Assign department coordinators for the Academic Helpdesk and attendance, and choose who moderates Samskara media and events.</p>
+          <p>Assign department coordinators for the Academic Helpdesk, and choose who moderates Samskara media and events.</p>
         </div>
       </section>
       <section className="section">
@@ -106,7 +106,7 @@ export default function RolesAdmin() {
               <div className="grid2" style={{ alignItems: "start" }}>
                 <div className="card">
                   <h2>Department coordinators</h2>
-                  <p>A coordinator can edit only the departments listed against their email, and record attendance for those departments&apos; courses.</p>
+                  <p>A coordinator can edit only the departments listed against their email.</p>
                   <form className="formgrid" style={{ marginTop: 14 }} onSubmit={assign}>
                     <label className="full"><span>Department</span>
                       <select className="field" value={dept} onChange={(e) => setDept(e.target.value)}>
