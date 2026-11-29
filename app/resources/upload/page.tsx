@@ -1,5 +1,6 @@
 "use client";
 
+import { FormMessage } from "../../components/States";
 import PageShell from "../../components/PageShell";
 import AcademicSelectors from "../../components/AcademicSelectors";
 import { useState } from "react";
@@ -19,7 +20,10 @@ import {
 } from "lucide-react";
 
 export default function Upload() {
-  const [submitted, setSubmitted] = useState(false);
+  const [submitted] = useState(false);
+  // Uploads have no storage bucket or matching table columns in production yet, so
+  // the form must not pretend to queue anything.
+  const [blocked, setBlocked] = useState(false);
   const [fileName, setFileName] = useState("");
   const [fileSize, setFileSize] = useState("");
   const [departmentId, setDepartmentId] = useState("");
@@ -103,7 +107,7 @@ export default function Upload() {
                   </div>
                 </div>
 
-                <form onSubmit={(e) => { e.preventDefault(); setSubmitted(true); }}>
+                <form onSubmit={(e) => { e.preventDefault(); setBlocked(true); }}>
                   <div className="upload-form-grid">
                     <AcademicSelectors
                       departmentId={departmentId}
@@ -208,6 +212,7 @@ export default function Upload() {
                     <span>I have the right to share this material and it does not contain unauthorised copyrighted content.</span>
                   </label>
 
+                  {blocked && <FormMessage kind="error">Online uploads are not connected yet, so nothing was uploaded. Please try again once uploads open.</FormMessage>}
                   <div className="upload-submit-row">
                     <div>
                       <span className="upload-submit-note"><ShieldCheck size={14} /> Your upload will be reviewed before it appears publicly.</span>

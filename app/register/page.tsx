@@ -4,7 +4,7 @@ import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { authCallbackUrl } from "@/lib/auth/redirect";
 import { normalizeRollNumber, ROLL_NUMBER_TAKEN_MESSAGE } from "@/lib/auth/roll-number";
-import Turnstile, { turnstileRequired } from "../components/Turnstile";
+import Turnstile, { authErrorMessage } from "../components/Turnstile";
 
 export default function Register() {
   const [name, setName] = useState("");
@@ -31,10 +31,6 @@ export default function Register() {
     }
     if (password !== confirm) {
       setError("Passwords do not match.");
-      return;
-    }
-    if (turnstileRequired && !captchaToken) {
-      setError("Please complete the security check.");
       return;
     }
 
@@ -71,7 +67,7 @@ export default function Register() {
         taken = !recheck.error && recheck.data === false;
       }
       setRollTaken(taken);
-      setError(taken ? ROLL_NUMBER_TAKEN_MESSAGE : error.message);
+      setError(taken ? ROLL_NUMBER_TAKEN_MESSAGE : authErrorMessage(error.message));
     } else if (data.session) {
       window.location.href = "/profile";
       return;
@@ -85,7 +81,7 @@ export default function Register() {
     <main className="auth">
       <div className="authcard">
         <a href="/" className="back">← Back</a>
-        <div className="mark big">SFI</div>
+        <img className="auth-logo" src="/logos/sfi-cusat.png" alt="SFI CUSAT" width={52} height={52} />
         <h1>Create your account</h1>
         <p>Create a real student account and then complete your academic profile.</p>
         <form onSubmit={submit}>

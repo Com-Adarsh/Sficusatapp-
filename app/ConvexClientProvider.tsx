@@ -1,15 +1,30 @@
 "use client";
 
-import { ConvexProvider, ConvexReactClient } from "convex/react";
-import { createContext, ReactNode, useContext, useEffect, useMemo } from "react";
+import { ConvexHttpClient } from "convex/browser";
+import type { FunctionReference } from "convex/server";
+import { createContext, ReactNode, useContext, useMemo } from "react";
 import { createClient } from "@/lib/supabase/client";
 
-async function fetchSupabaseToken() {
+/**
+ * Minimal Convex client used by the profile, dashboard and AI pages.
+ *
+ * It calls Convex over HTTP only when a page asks for data. The previous
+ * ConvexReactClient opened a WebSocket on every page of the site, which kept
+ * reconnecting (and logging errors) even on pages that never use Convex.
+ */
+export type OptionalConvex = {
+  query: (fn: FunctionReference<"query">, args: Record<string, unknown>) => Promise<unknown>;
+  mutation: (fn: FunctionReference<"mutation">, args: Record<string, unknown>) => Promise<unknown>;
+};
+
+async function authedClient(url: string) {
+  const client = new ConvexHttpClient(url);
   const { data } = await createClient().auth.getSession();
-  return data.session?.access_token ?? null;
+  if (data.session?.access_token) client.setAuth(data.session.access_token);
+  return client;
 }
 
-const ConvexClientContext = createContext<ConvexReactClient | null>(null);
+const ConvexClientContext = createContext<OptionalConvex | null>(null);
 
 /** The Convex client, or null when NEXT_PUBLIC_CONVEX_URL is not configured. */
 export function useOptionalConvex() {
@@ -17,26 +32,14 @@ export function useOptionalConvex() {
 }
 
 export function ConvexClientProvider({ children }: { children: ReactNode }) {
-  const convex = useMemo(() => {
+  const convex = useMemo<OptionalConvex | null>(() => {
     const url = process.env.NEXT_PUBLIC_CONVEX_URL;
     if (!url) return null;
-    const client = new ConvexReactClient(url);
-    // Set auth when the client is created, before any child effect runs a query.
-    if (typeof window !== "undefined") void client.setAuth(fetchSupabaseToken);
-    return client;
+    return {
+      query: async (fn, args) => (await authedClient(url)).query(fn, args),
+      mutation: async (fn, args) => (await authedClient(url)).mutation(fn, args),
+    };
   }, []);
 
-  useEffect(() => {
-    if (!convex) return;
-    const { data: listener } = createClient().auth.onAuthStateChange(() => {
-      void convex.setAuth(fetchSupabaseToken);
-    });
-    return () => listener.subscription.unsubscribe();
-  }, [convex]);
-
-  return (
-    <ConvexClientContext.Provider value={convex}>
-      {convex ? <ConvexProvider client={convex}>{children}</ConvexProvider> : children}
-    </ConvexClientContext.Provider>
-  );
+  return <ConvexClientContext.Provider value={convex}>{children}</ConvexClientContext.Provider>;
 }

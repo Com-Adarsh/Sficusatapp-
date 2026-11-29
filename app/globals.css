@@ -968,3 +968,4 @@ ul.list.card,div.list.card{padding:6px 20px}
 .form-aside-card p,.form-card-head p{font-size:14px;line-height:1.55}
 .form-aside-list div{font-size:13px}
 .form-hero-meta span{background:var(--sfi-paper);border:1px solid var(--sfi-line)}
+.auth-logo{display:block;width:52px;height:52px;margin-top:20px;border-radius:12px;border:1px solid var(--sfi-line);background:#fff;padding:4px}
