@@ -1,7 +1,9 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
-export type RoleGrant = { name: string; initiative: string | null };
+import { COORDINATOR_ROLES, STAFF_ROLES, readRoleGrants, type RoleGrant } from "./roles";
+
+export { readRoleGrants, isStudent, type RoleGrant } from "./roles";
 
 /** Reads the signed-in user and their role grants. RLS limits user_roles to the viewer's own rows. */
 export async function getViewer() {
@@ -10,26 +12,12 @@ export async function getViewer() {
   const userId = (auth?.claims?.sub as string | undefined) ?? null;
   if (!userId) return { supabase, userId: null, grants: [] as RoleGrant[] };
 
-  // Two role models exist: the repo's (role_id -> public.roles, plus initiative)
-  // and production's (a plain "role" text column, no roles table). Read every
-  // column and support both.
-  const { data: rows } = await supabase.from("user_roles").select("*").eq("user_id", userId);
-  const list = (rows ?? []) as Record<string, unknown>[];
-  const roleIds = list.map((r) => r.role_id).filter((v) => v != null);
-  let names: Record<string, string> = {};
-  if (roleIds.length) {
-    const { data } = await supabase.from("roles").select("id,name").in("id", roleIds as string[]);
-    names = Object.fromEntries((data ?? []).map((r) => [String(r.id), String(r.name)]));
-  }
-  const grants: RoleGrant[] = list.flatMap((row) => {
-    const name = typeof row.role === "string" ? row.role : row.role_id != null ? names[String(row.role_id)] : undefined;
-    return name ? [{ name, initiative: typeof row.initiative === "string" ? row.initiative : null }] : [];
-  });
+  const grants = (await readRoleGrants(supabase, userId)) ?? [];
   return { supabase, userId, grants };
 }
 
-const STAFF = ["moderator", "super_admin", "admin"];
-const COORDINATOR = ["initiative_coordinator", "coordinator"];
+const STAFF = STAFF_ROLES;
+const COORDINATOR = COORDINATOR_ROLES;
 
 export const isStaff = (grants: RoleGrant[]) => grants.some((g) => STAFF.includes(g.name));
 export const isCoordinator = (grants: RoleGrant[]) => grants.some((g) => STAFF.includes(g.name) || COORDINATOR.includes(g.name));

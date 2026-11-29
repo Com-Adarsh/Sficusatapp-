@@ -22,6 +22,11 @@ type AcademicSelectorsProps = {
   semester?: string;
   onSemesterChange?: (value: string) => void;
   semesterRequired?: boolean;
+  /** Optional per-field error messages, shown under the field and announced to screen readers. */
+  departmentError?: string;
+  programmeError?: string;
+  /** Prefix for element ids, so forms can move focus to a field. */
+  idPrefix?: string;
 };
 
 export default function AcademicSelectors({
@@ -39,7 +44,12 @@ export default function AcademicSelectors({
   semester = "",
   onSemesterChange,
   semesterRequired = false,
+  departmentError,
+  programmeError,
+  idPrefix = "academic",
 }: AcademicSelectorsProps) {
+  const departmentFieldId = `${idPrefix}-departmentId`;
+  const programmeFieldId = `${idPrefix}-programmeId`;
   const programmes = useMemo(
     () => programmesForDepartment(departmentId),
     [departmentId],
@@ -59,7 +69,11 @@ export default function AcademicSelectors({
       <label className="upload-field">
         <span>Department {departmentRequired && <b>*</b>}</span>
         <select
+          id={departmentFieldId}
+          name="departmentId"
           required={departmentRequired}
+          aria-invalid={departmentError ? true : undefined}
+          aria-describedby={departmentError ? `${departmentFieldId}-error` : undefined}
           value={departmentId}
           onChange={(event) => changeDepartment(event.target.value)}
         >
@@ -70,12 +84,17 @@ export default function AcademicSelectors({
             </option>
           ))}
         </select>
+        {departmentError && <small className="field-error" id={`${departmentFieldId}-error`}>{departmentError}</small>}
       </label>
 
       <label className="upload-field">
         <span>Programme {programmeRequired && <b>*</b>}</span>
         <select
+          id={programmeFieldId}
+          name="programmeId"
           required={programmeRequired}
+          aria-invalid={programmeError ? true : undefined}
+          aria-describedby={programmeError ? `${programmeFieldId}-error` : undefined}
           value={programmeId}
           onChange={(event) => onProgrammeChange(event.target.value)}
           disabled={!departmentId}
@@ -96,6 +115,7 @@ export default function AcademicSelectors({
             {selectedProgramme.durationYears === 1 ? "" : "s"}
           </small>
         )}
+        {programmeError && <small className="field-error" id={`${programmeFieldId}-error`}>{programmeError}</small>}
       </label>
 
       {showSemester && (

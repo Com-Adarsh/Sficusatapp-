@@ -798,6 +798,9 @@ a.chip:active, button.chip:active { transform: scale(0.96); }
 }
 textarea.field, .polished-field textarea, .formgrid textarea, .stack-form textarea { min-height: 120px; line-height: 1.5; }
 input[readonly] { background: var(--surface-2); color: var(--muted); }
+.field-error { display: block; color: var(--danger); font-size: var(--text-sm); font-weight: 600; line-height: 1.4; }
+.formgrid :is(input, select, textarea) { scroll-margin: 96px 0 120px; }
+.field-hint { display: block; color: var(--muted); font-size: var(--text-sm); font-weight: 500; line-height: 1.4; }
 ::placeholder { color: var(--muted-2); opacity: 1; }
 select:not([multiple]) {
   appearance: none;
