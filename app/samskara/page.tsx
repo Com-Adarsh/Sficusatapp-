@@ -7,7 +7,8 @@ const items: [title: string, description: string, href: string, icon: FeatureNam
   ["Cultural events", "See what is on around campus and the details you need to join in.", "/samskara/events", "events"],
   ["Competitions", "Register, follow the rounds and see results.", "/samskara/competitions", "competitions"],
   ["Magazine", "Read published issues of the Samskara magazine.", "/samskara/magazine", "magazine"],
-  ["Gallery", "Browse moderated photo albums from past events.", "/samskara/gallery", "gallery"],
+  ["Gallery", "Browse moderated photos and videos from campus events.", "/samskara/gallery", "gallery"],
+  ["Share photos & videos", "Send your event photos and videos for moderator review.", "/samskara/submit", "upload"],
   ["Volunteers", "Join a cultural team or sign up for event shifts.", "/samskara/volunteers", "team"],
 ];
 
@@ -42,7 +43,7 @@ export default function Samskara() {
             <h2>How taking part works</h2>
             <ol className="step-list">{steps.map((s, i) => <li key={s}><span aria-hidden="true">{i + 1}</span>{s}</li>)}</ol>
           </div>
-          <div className="notice"><NoticeIcon kind="info" /><div><strong>Moderated media</strong><p>Gallery uploads and magazine submissions are reviewed before they are published, with consent and takedown controls.</p></div></div>
+          <div className="notice"><NoticeIcon kind="info" /><div><strong>Moderated media</strong><p>Gallery uploads and magazine submissions are reviewed by Samskara moderators before they are published, with consent and takedown controls.</p><p>Samskara moderator? <a className="text-link" href="/samskara/moderate">Review submissions</a> or <a className="text-link" href="/samskara/events/manage">manage events</a>.</p></div></div>
         </div>
       </section>
     </PageShell>

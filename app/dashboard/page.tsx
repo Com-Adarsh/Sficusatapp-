@@ -10,6 +10,7 @@ const actions: [title: string, hint: string, href: string, icon: FeatureName, to
   ["Ask Study AI", "Explain a topic", "/ai", "ai", "violet"],
   ["Find notes", "Notes and PYQs", "/resources", "notes", "indigo"],
   ["Opportunities", "Closing soon", "/opportunities", "opportunities", "amber"],
+  ["My attendance", "Classes and absences", "/attendance", "schedule", "indigo"],
   ["Academic helpdesk", "Departments and CBT", "/support/helpdesk/academic", "academic", "teal"],
   ["My blood requests", "Aashraya status", "/aashraya/request/status", "track", "red"],
   ["Scribe assignments", "Sahayi volunteers", "/sahayi/assignments", "volunteer", "sky"],

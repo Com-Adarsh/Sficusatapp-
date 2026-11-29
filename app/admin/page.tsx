@@ -25,6 +25,11 @@ export default async function Admin() {
         const body = <><span className="chip">{q.note}</span><div className="stat" style={{ marginTop: 12, boxShadow: "none", padding: 0, border: 0 }}><b>{counts[i] ?? "—"}</b><span>{counts[i] === null ? "Not available in this database yet" : q.label}</span></div></>;
         return q.href ? <a className="card" href={q.href} key={q.table}>{body}</a> : <div className="card" key={q.table}>{body}</div>;
       })}</div>
+      <div className="grid3" style={{ marginTop: 18 }}>
+        <a className="card" href="/admin/roles"><span className="chip">Admins only</span><h3 style={{ marginTop: 12 }}>Coordinators &amp; moderators</h3><p>Assign department coordinators and Samskara moderators.</p></a>
+        <a className="card" href="/samskara/moderate"><span className="chip">Samskara moderators</span><h3 style={{ marginTop: 12 }}>Review Samskara media</h3><p>Approve or reject student photos and videos.</p></a>
+        <a className="card" href="/attendance/manage"><span className="chip">Department coordinators</span><h3 style={{ marginTop: 12 }}>Record attendance</h3><p>Courses, class sessions and attendance marks.</p></a>
+      </div>
       <div className="notice" style={{ marginTop: 18 }}><NoticeIcon kind="info" /><div><strong>Resource, opportunity and content moderation</strong><p>Pending resources, opportunities, events and announcements are published from the Supabase dashboard for now. The database does not yet give moderators a read policy for other people&apos;s drafts, so no counts are shown for them here.</p></div></div>
     </div></section>
   </PageShell>;

@@ -1400,3 +1400,61 @@
 .upload-hero h1 em, .upload-success-card h1 em { color: inherit; font-style: normal; }
 .upload-kicker, .upload-step, .upload-form-heading span, .upload-side-kicker, .cbt-kicker, .question-meta { font-size: 13px !important; text-transform: none !important; letter-spacing: 0 !important; }
 .upload-hero h1, .upload-form-heading h2, .exam-question h1, .exam-result h1, .academic-cbt-card h2 { font-family: var(--font-display); }
+
+/* ---------- Department pages (Academic Helpdesk) ---------- */
+.dept-details { display: grid; gap: var(--s-3); margin: var(--s-4) 0 0; }
+.dept-details div { display: grid; gap: 2px; }
+.dept-details dt { font-size: var(--text-sm); font-weight: 700; color: var(--muted); }
+.dept-details dd { margin: 0; overflow-wrap: anywhere; }
+
+/* ---------- Samskara media ---------- */
+.media-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-3); }
+.media-row { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: var(--s-4); align-items: start; }
+.media-row-large { grid-template-columns: minmax(160px, 280px) minmax(0, 1fr); }
+.media-row h3 { margin: 8px 0 4px; }
+.media-row p { margin: 4px 0; }
+.media-thumb { border-radius: var(--r-md); overflow: hidden; background: var(--surface-2); aspect-ratio: 4 / 3; display: grid; place-items: center; }
+.media-thumb img, .media-thumb video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.media-row-large .media-thumb video { object-fit: contain; background: var(--ink); }
+.media-status {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: var(--r-pill);
+  font-size: 12.5px; font-weight: 750; border: 1px solid var(--line-strong); background: var(--paper); color: var(--ink-2);
+}
+.media-status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.media-status-pending { background: var(--marigold-soft); color: var(--marigold-ink); border-color: transparent; }
+.media-status-approved { background: var(--success-soft); color: var(--success); border-color: transparent; }
+.media-status-rejected { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+.media-status-removed { color: var(--muted); }
+.media-gallery video { width: 100%; aspect-ratio: 4 / 3; border-radius: var(--r-md); background: var(--ink); display: block; }
+.media-gallery figcaption { display: grid; gap: 2px; }
+.media-gallery figcaption strong { color: var(--ink); font-size: 14px; }
+.event-cover { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--r-md); }
+
+/* ---------- Attendance ---------- */
+.attendance-filters { display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: end; }
+.attendance-filters label { display: grid; gap: 6px; font-size: var(--text-sm); font-weight: 700; flex: 1 1 170px; }
+.attendance-stats .stat b { font-variant-numeric: tabular-nums; }
+.attendance-pct { font-weight: 800; font-variant-numeric: tabular-nums; }
+.attendance-pct.is-low { color: var(--danger); }
+.attendance-bar { display: block; height: 6px; border-radius: var(--r-pill); background: var(--surface-2); margin-top: 6px; min-width: 80px; overflow: hidden; }
+.attendance-bar i { display: block; height: 100%; background: var(--success); border-radius: inherit; }
+.attendance-pct.is-low + .attendance-bar i { background: var(--danger); }
+.attendance-roster { border: 1px solid var(--line); border-radius: var(--r-lg); padding: var(--s-3) var(--s-4); margin: var(--s-4) 0 0; }
+.attendance-roster legend { font-weight: 800; padding: 0 6px; }
+.attendance-roster-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s-2); padding: 10px 0; border-top: 1px solid var(--line); }
+.attendance-choice { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.attendance-choice label {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 12px; border-radius: var(--r-pill);
+  border: 1.5px solid var(--line-strong); font-size: 14px; font-weight: 650; cursor: pointer; background: var(--paper);
+}
+.attendance-choice input { width: 16px; height: 16px; }
+.attendance-choice label:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+.attendance-choice .is-present { border-color: var(--success); background: var(--success-soft); }
+.attendance-choice .is-absent { border-color: var(--danger); background: var(--danger-soft); }
+.attendance-choice .is-leave { border-color: var(--marigold-ink); background: var(--marigold-soft); }
+
+@media (max-width: 760px) {
+  .media-row, .media-row-large { grid-template-columns: 1fr; }
+  .media-row .media-thumb { max-width: 100%; }
+  .attendance-roster-row { flex-direction: column; align-items: flex-start; }
+}
