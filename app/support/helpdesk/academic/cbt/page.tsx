@@ -104,6 +104,7 @@ export default async function CBT() {
             <div>
               <strong>About the CUSAT CAT pattern</strong>
               <p>The full CUSAT CAT is a 3-hour paper of 225 single-correct questions: Physics 75, Chemistry 60 and Mathematics 90. Each correct answer earns 4 marks, each wrong answer loses 1, and unattempted questions score 0. Model papers here are shorter so you can practise in one sitting.</p>
+              <p>Examiners and faculty: add papers and answer keys in the <a className="text-link" href={`${CBT_BASE}/examiner`}>examiner workspace</a>.</p>
               <p>This is an SFI CUSAT student service and is not affiliated with CUSAT's admissions office. Spotted a mistake in a question? Use “Report a problem” under it.</p>
             </div>
           </div>

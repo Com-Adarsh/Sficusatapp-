@@ -13,7 +13,7 @@ export default function robots(): MetadataRoute.Robots {
         "/aashraya/coordinator",
         "/sahayi/coordinator",
         "/sahayi/assignments",
-        "/support/helpdesk/academic/cbt/coordinator",
+        "/support/helpdesk/academic/cbt/examiner",
         "/sign-in",
         "/register",
         "/notifications",

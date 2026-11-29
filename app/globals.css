@@ -1632,3 +1632,46 @@ a.pro-profile-prompt:hover { transform: translateY(-2px); box-shadow: var(--shad
   .btn[aria-busy="true"]::before { animation: spin 1.6s linear infinite !important; animation-duration: 1.6s !important; animation-iteration-count: infinite !important; }
   @view-transition { navigation: none; }
 }
+
+/* CBT examiner workspace */
+.cbt-tabs{background:var(--sfi-surface-2);border:1px solid var(--sfi-line);border-radius:var(--sfi-radius)}
+.cbt-tabs button{color:var(--sfi-muted);min-height:44px}
+.cbt-tabs button.active{background:var(--sfi-paper);color:var(--sfi-ink);box-shadow:inset 0 -3px 0 var(--sfi-red)}
+.cbtx-pill{display:inline-flex;align-items:center;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;text-transform:capitalize;border:1px solid var(--sfi-line-strong);color:var(--sfi-muted);background:var(--sfi-paper)}
+.cbtx-pill.published,.cbtx-pill.fixed{background:var(--sfi-ink);border-color:var(--sfi-ink);color:#fff}
+.cbtx-pill.draft,.cbtx-pill.open{border-color:var(--sfi-red);color:var(--sfi-red-dark);background:var(--sfi-red-tint)}
+.cbtx-warn{color:var(--sfi-red-dark)}
+.cbtx-form{margin-top:20px}.cbtx-form h2{margin:0 0 6px;font-size:20px}
+.cbtx-form:hover{transform:none}
+.cbtx-form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+.cbtx-form-grid .full{grid-column:1/-1}
+.cbtx-form-grid label,.cbtx-stack{display:grid;gap:6px;font-size:13px;font-weight:700}
+.cbtx-stack{margin-top:16px}
+.cbtx-form .field{background:var(--sfi-paper);border:1.5px solid var(--sfi-line);border-radius:var(--sfi-radius-sm);backdrop-filter:none;min-height:44px}
+.cbtx-form textarea.field{min-height:0;line-height:1.5}
+.cbtx-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace!important;font-size:13px}
+.cbtx-form code{font-size:12px;background:var(--sfi-surface-2);padding:1px 5px;border-radius:5px}
+.cbtx-preview{padding:10px 12px;border-left:3px solid var(--sfi-red);background:var(--sfi-surface-2);border-radius:0 var(--sfi-radius-sm) var(--sfi-radius-sm) 0;font-size:15px}
+.cbtx-preview small{display:block;font-size:11px;font-weight:800;color:var(--sfi-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.cbtx-stack+.cbtx-preview{margin-top:8px}
+.cbtx-opt-edit{border:0;padding:0;margin:18px 0 0;display:grid;gap:8px}
+.cbtx-opt-edit legend{font-size:13px;font-weight:700;margin-bottom:8px;padding:0}
+.cbtx-opt-row{display:flex;align-items:flex-start;gap:10px;padding:6px;border:1.5px solid transparent;border-radius:var(--sfi-radius-sm)}
+.cbtx-opt-row.on{border-color:var(--sfi-ink);background:var(--sfi-surface-2)}
+.cbtx-opt-correct{display:flex;align-items:center;gap:6px;cursor:pointer;padding-top:6px}
+.cbtx-opt-correct input{width:18px;height:18px;accent-color:var(--sfi-red)}
+.cbtx-opt-row.on .cbtx-key{background:var(--sfi-ink);color:#fff}
+.cbtx-opt-input{flex:1;min-width:0}
+.cbtx-opt-preview{font-size:14px;margin-top:4px;color:var(--sfi-muted)}
+.cbtx-opt-row .cbtx-link{padding-top:12px}
+.cbtx-inline-form{display:flex;gap:8px;margin:14px 0}.cbtx-inline-form .field{flex:1}
+.cbtx-people{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.cbtx-people li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--sfi-line);font-size:14px}
+.cbtx-people li small{color:var(--sfi-muted);margin-right:auto}
+.cbtx-import-summary{margin-top:12px;padding:12px 14px;background:var(--sfi-surface-2);border-radius:var(--sfi-radius-sm);font-size:14px}
+.cbtx-problems{margin:8px 0 0;padding-left:18px;color:var(--sfi-red-dark);font-size:13px;font-weight:700}
+.cbtx-check{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:14px;font-weight:700}
+.cbtx-check input{width:18px;height:18px;accent-color:var(--sfi-red)}
+.cbtx-filter-add{margin-left:auto;min-height:40px}
+@media(max-width:760px){.cbtx-form-grid{grid-template-columns:1fr}.cbtx-form-grid .full{grid-column:auto}.cbtx-inline-form{flex-direction:column}.cbtx-filter-add{margin-left:0}}
+.cbtx-filter .cbtx-filter-add{background:var(--sfi-red);border-color:var(--sfi-red);color:#fff;border-radius:999px}.cbtx-filter .cbtx-filter-add:hover{background:var(--sfi-red-dark);color:#fff}

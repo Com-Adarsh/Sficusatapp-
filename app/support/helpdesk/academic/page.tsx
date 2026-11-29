@@ -58,6 +58,9 @@ export default function Academic() {
               <a className="btn" href="/support/helpdesk/academic/cbt/history">
                 My results
               </a>
+              <a className="btn" href="/support/helpdesk/academic/cbt/examiner">
+                Examiner workspace
+              </a>
             </div>
           </div>
         </div>
