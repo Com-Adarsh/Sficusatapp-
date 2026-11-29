@@ -53,7 +53,7 @@ export default async function Updates({ searchParams }: { searchParams: Promise<
                     </div>
                     <h3>{a.title}</h3>
                     <p>{a.body}</p>
-                    {a.source_url && <a className="text-link" href={a.source_url} target="_blank" rel="noopener noreferrer">Official source ↗</a>}
+                    {a.source_url && <a className="text-link" href={a.source_url} target="_blank" rel="noopener noreferrer">Official source<span aria-hidden="true"> ↗</span><span className="sr-only"> (opens in a new tab)</span></a>}
                   </article>
                 ))}
               </div>}

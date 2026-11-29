@@ -1,3 +1,4 @@
+import { NoticeIcon } from "@/app/components/FeatureIcon";
 import PageShell from "../../components/PageShell";
 import { EmptyState, ErrorState, StatusChip, formatDate } from "../../components/States";
 import { createClient } from "@/lib/supabase/server";
@@ -41,7 +42,7 @@ export default async function Issues() {
                 ))}
               </div>}
           <div className="notice" style={{ marginTop: 18 }}>
-            <div className="icon" style={{ margin: 0 }} aria-hidden="true">i</div>
+            <NoticeIcon kind="info" />
             <div><strong>Privacy first</strong><p>Public issue listings are moderated and anonymised. Serious matters should also be reported through the relevant official university or statutory channel.</p></div>
           </div>
         </div>

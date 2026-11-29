@@ -1,1 +1,50 @@
-import PageShell from "../components/PageShell"; import ModuleLogo from "../components/ModuleLogo"; const items=[["Cultural Events","Discover campus programmes and event details.","/samskara/events","▣"],["Competitions","Register, follow rounds and view results.","/samskara/competitions","★"],["Magazine","Read issues and submit creative work.","/samskara/magazine","▤"],["Gallery","Browse moderated event albums.","/samskara/gallery","▧"],["Volunteers","Join cultural teams and event shifts.","/samskara/volunteers","✦"]]; export default function Samskara(){return <PageShell><section className="hero compact"><div className="shell"><div className="module-brand-row"><ModuleLogo type="samskara" size="lg" /><div className="eyebrow"><i className="dot"/> Samskara · SFI CUSAT Cultural Wing</div></div><h1>Culture, creativity & <em>community.</em></h1><p>A dedicated digital home for cultural events, competitions, publications, galleries and volunteers.</p></div></section><section className="section"><div className="shell grid3">{items.map(([t,d,h,i])=><a className="card initiative m" href={h} key={t}><div className="icon">{i}</div><h3>{t}</h3><p>{d}</p><div className="chips"><span className="chip">Explore →</span></div></a>)}</div></section><section className="section"><div className="shell grid2"><div className="card"><span className="chip">Participant journey</span><h3 style={{marginTop:12}}>Discover → register → participate → results</h3><p>Each cultural workflow is designed to keep registration, updates and results in one predictable place.</p></div><div className="notice"><div className="icon" style={{margin:0}}>i</div><div><strong>Moderated media</strong><p>Gallery uploads and magazine submissions should be reviewed before publication, with takedown controls and consent-aware publishing.</p></div></div></div></section></PageShell>}
+import PageShell from "../components/PageShell";
+import ModuleLogo from "../components/ModuleLogo";
+import FeatureIcon, { NoticeIcon, type FeatureName } from "../components/FeatureIcon";
+import { ArrowUpRight } from "lucide-react";
+
+const items: [title: string, description: string, href: string, icon: FeatureName][] = [
+  ["Cultural events", "See what is on around campus and the details you need to join in.", "/samskara/events", "events"],
+  ["Competitions", "Register, follow the rounds and see results.", "/samskara/competitions", "competitions"],
+  ["Magazine", "Read published issues of the Samskara magazine.", "/samskara/magazine", "magazine"],
+  ["Gallery", "Browse moderated photo albums from past events.", "/samskara/gallery", "gallery"],
+  ["Volunteers", "Join a cultural team or sign up for event shifts.", "/samskara/volunteers", "team"],
+];
+
+const steps = ["Find an event or competition", "Register for it here", "Take part", "See the results here"];
+
+export default function Samskara() {
+  return (
+    <PageShell>
+      <section className="hero compact">
+        <div className="shell">
+          <div className="module-brand-row"><ModuleLogo type="samskara" size="lg" /><div className="eyebrow"><i className="dot" /> Samskara · SFI CUSAT Cultural Wing</div></div>
+          <h1>Culture, creativity and <em>community.</em></h1>
+          <p>Events, competitions, the magazine, photo galleries and volunteer teams, all in one place.</p>
+          <div className="actions"><a className="btn primary" href="/samskara/competitions">See competitions</a><a className="btn" href="/samskara/volunteers">Volunteer</a></div>
+        </div>
+      </section>
+      <section className="section">
+        <div className="shell grid3">
+          {items.map(([t, d, h, i]) => (
+            <a className="card tone-magenta" href={h} key={t}>
+              <FeatureIcon name={i} />
+              <h3>{t}</h3>
+              <p>{d}</p>
+              <span className="card-go">Explore <ArrowUpRight size={16} aria-hidden="true" /></span>
+            </a>
+          ))}
+        </div>
+      </section>
+      <section className="section">
+        <div className="shell grid2">
+          <div className="card">
+            <h2>How taking part works</h2>
+            <ol className="step-list">{steps.map((s, i) => <li key={s}><span aria-hidden="true">{i + 1}</span>{s}</li>)}</ol>
+          </div>
+          <div className="notice"><NoticeIcon kind="info" /><div><strong>Moderated media</strong><p>Gallery uploads and magazine submissions are reviewed before they are published, with consent and takedown controls.</p></div></div>
+        </div>
+      </section>
+    </PageShell>
+  );
+}

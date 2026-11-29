@@ -80,7 +80,7 @@ export default function TicketForm({ category, subjectField, subjectPrefix, fiel
       {error && <FormMessage kind="error">{error}</FormMessage>}
       <div className="form-actions">
         <div className="form-note"><strong aria-hidden="true">✓</strong><span>{note ?? "You need to be signed in. You can follow the ticket's status after submitting."}</span></div>
-        <button className="btn primary" disabled={busy}>{busy ? "Submitting…" : submitLabel}</button>
+        <button className="btn primary" disabled={busy} aria-busy={busy}>{busy ? "Submitting…" : submitLabel}</button>
       </div>
     </form>
   );

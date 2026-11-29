@@ -1,3 +1,4 @@
+import FeatureIcon from "@/app/components/FeatureIcon";
 import PageShell from "../../../components/PageShell";
 import TicketForm from "../TicketForm";
 
@@ -12,7 +13,7 @@ export default function Hostels() {
       <div className="empty" role="status"><strong>No verified hostel listings yet</strong><p>The directory opens once moderators have verified the first listings. For university hostel allotment, follow the official CUSAT hostel notices.</p></div>
     </div></section>
     <section className="form-section" id="add"><div className="shell"><div className="form-card">
-      <div className="form-card-head"><div className="form-card-icon" aria-hidden="true">⌂</div><div><small>Community contribution</small><h2>Suggest a hostel</h2><p>Your suggestion goes to the helpdesk queue for verification.</p></div></div>
+      <div className="form-card-head"><FeatureIcon name="hostel" className="form-card-icon" /><div><small>Community contribution</small><h2>Suggest a hostel</h2><p>Your suggestion goes to the helpdesk queue for verification.</p></div></div>
       <TicketForm category="hostel_listing" subjectField="name" subjectPrefix="Hostel suggestion" submitLabel="Submit for verification" fields={[
         { name: "name", label: "Hostel name", required: true },
         { name: "type", label: "Type", type: "select", options: [["pg", "PG hostel"], ["university", "University hostel"]] },

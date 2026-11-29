@@ -1,3 +1,4 @@
+import { NoticeIcon } from "@/app/components/FeatureIcon";
 import PageShell from "../../components/PageShell";
 import { EmptyState, ErrorState, formatDate } from "../../components/States";
 import { listPublishedEvents } from "@/lib/content-server";
@@ -17,10 +18,10 @@ export default async function Camps() {
               <h3>{c.title}</h3>
               <p><strong><time dateTime={c.starts_at}>{formatDate(c.starts_at, true)}</time></strong>{c.venue ? ` · ${c.venue}` : ""}</p>
               {c.description && <p style={{ marginTop: 8 }}>{c.description}</p>}
-              {c.registration_url && <div className="actions"><a className="btn primary" href={c.registration_url} target="_blank" rel="noopener noreferrer">Register for a slot ↗</a></div>}
+              {c.registration_url && <div className="actions"><a className="btn primary" href={c.registration_url} target="_blank" rel="noopener noreferrer">Register for a slot<span aria-hidden="true"> ↗</span><span className="sr-only"> (opens in a new tab)</span></a></div>}
             </article>))}
           </div>}
-      <div className="notice" style={{ marginTop: 18 }}><div className="icon" style={{ margin: 0 }} aria-hidden="true">!</div><div><strong>Before donating</strong><p>Follow the eligibility guidance of the participating blood bank or hospital. Aashraya does not make medical eligibility decisions.</p></div></div>
+      <div className="notice" style={{ marginTop: 18 }}><NoticeIcon kind="alert" /><div><strong>Before donating</strong><p>Follow the eligibility guidance of the participating blood bank or hospital. Aashraya does not make medical eligibility decisions.</p></div></div>
     </div></section>
   </PageShell>;
 }

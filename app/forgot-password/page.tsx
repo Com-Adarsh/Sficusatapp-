@@ -1,4 +1,6 @@
 "use client";
+import { ArrowLeft } from "lucide-react";
+import { NoticeIcon } from "@/app/components/FeatureIcon";
 
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
@@ -33,12 +35,12 @@ export default function ForgotPassword() {
   return (
     <main className="auth">
       <div className="authcard">
-        <a href="/sign-in" className="back">← Back to sign in</a>
+        <a href="/sign-in" className="back"><ArrowLeft size={16} aria-hidden="true" /> Back to sign in</a>
         <img className="auth-logo" src="/logos/sfi-cusat.png" alt="SFI CUSAT" width={52} height={52} />
         <h1>Reset your password</h1>
         {sent ? (
           <>
-            <div className="notice"><div className="icon" style={{ margin: 0 }}>✓</div><div><strong>Check your email</strong><p>If an account exists for {email.trim()}, a password reset link is on its way. The link works once and expires soon.</p></div></div>
+            <div className="notice"><NoticeIcon kind="success" /><div><strong>Check your email</strong><p>If an account exists for {email.trim()}, a password reset link is on its way. The link works once and expires soon.</p></div></div>
             <p className="fine">Didn&apos;t get it? Check spam, or <button type="button" onClick={() => setSent(false)} style={{ color: "var(--red)", fontWeight: 700, background: "none", border: 0, padding: 0, cursor: "pointer", font: "inherit" }}>try again</button>.</p>
           </>
         ) : (
@@ -47,8 +49,8 @@ export default function ForgotPassword() {
             <form onSubmit={submit}>
               <label>Email<input value={email} onChange={(e) => setEmail(e.target.value)} type="email" autoComplete="email" required placeholder="you@cusat.ac.in" /></label>
               <Turnstile key={captchaKey} onToken={setCaptchaToken} action="forgot_password" />
-              {error && <div className="notice"><div className="icon" style={{ margin: 0 }}>!</div><div><strong>Couldn&apos;t send the link</strong><p>{error}</p></div></div>}
-              <button className="btn primary" disabled={busy}>{busy ? "Sending…" : "Send reset link"}</button>
+              {error && <div className="notice"><NoticeIcon kind="alert" /><div><strong>Couldn&apos;t send the link</strong><p>{error}</p></div></div>}
+              <button className="btn primary" disabled={busy} aria-busy={busy}>{busy ? "Sending…" : "Send reset link"}</button>
             </form>
           </>
         )}

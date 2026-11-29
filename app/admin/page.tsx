@@ -1,3 +1,4 @@
+import { NoticeIcon } from "@/app/components/FeatureIcon";
 import PageShell from "../components/PageShell";
 import { requireCoordinator } from "@/lib/auth/viewer";
 
@@ -24,7 +25,7 @@ export default async function Admin() {
         const body = <><span className="chip">{q.note}</span><div className="stat" style={{ marginTop: 12, boxShadow: "none", padding: 0, border: 0 }}><b>{counts[i] ?? "—"}</b><span>{counts[i] === null ? "Not available in this database yet" : q.label}</span></div></>;
         return q.href ? <a className="card" href={q.href} key={q.table}>{body}</a> : <div className="card" key={q.table}>{body}</div>;
       })}</div>
-      <div className="notice" style={{ marginTop: 18 }}><div className="icon" style={{ margin: 0 }} aria-hidden="true">i</div><div><strong>Resource, opportunity and content moderation</strong><p>Pending resources, opportunities, events and announcements are published from the Supabase dashboard for now. The database does not yet give moderators a read policy for other people&apos;s drafts, so no counts are shown for them here.</p></div></div>
+      <div className="notice" style={{ marginTop: 18 }}><NoticeIcon kind="info" /><div><strong>Resource, opportunity and content moderation</strong><p>Pending resources, opportunities, events and announcements are published from the Supabase dashboard for now. The database does not yet give moderators a read policy for other people&apos;s drafts, so no counts are shown for them here.</p></div></div>
     </div></section>
   </PageShell>;
 }

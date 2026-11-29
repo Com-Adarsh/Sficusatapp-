@@ -1,3 +1,4 @@
+import FeatureIcon, { NoticeIcon } from "@/app/components/FeatureIcon";
 import PageShell from "../components/PageShell";
 import { listPublishedResources } from "@/lib/resources-server";
 import { RESOURCE_TYPE_LABELS } from "@/lib/resources";
@@ -5,23 +6,23 @@ import { RESOURCE_TYPE_LABELS } from "@/lib/resources";
 export const dynamic = "force-dynamic";
 
 const types = [
-  ["Notes", "Course notes and study material", "▦", "notes"],
-  ["Question Papers", "Previous examination papers", "⌁", "question-papers"],
-  ["Syllabus", "Programme and course syllabi", "◫", "syllabus"],
-  ["Academic Updates", "Verified academic announcements", "!", "academic-updates"],
-];
+  ["Notes", "Course notes and study material", "notes", "notes"],
+  ["Question Papers", "Previous examination papers", "papers", "question-papers"],
+  ["Syllabus", "Programme and course syllabi", "syllabus", "syllabus"],
+  ["Academic Updates", "Verified academic announcements", "updates", "academic-updates"],
+] as const;
 
 export default async function Resources() {
   const { rows, error } = await listPublishedResources({ limit: 5 });
   return <PageShell>
     <section className="hero compact"><div className="shell">
-      <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 18 }}>
-        <img src="/logos/abhimanyu-learning-space.png" alt="Abhimanyu Learning Space logo" style={{ width: 78, height: 78, objectFit: "contain", borderRadius: 18, background: "white", padding: 6, boxShadow: "0 8px 24px rgba(0,0,0,.10)" }} />
-        <div><div className="eyebrow"><i className="dot" /> Abhimanyu Learning Space</div><div style={{ fontSize: 13, opacity: .72, marginTop: 6 }}>Academic resources for CUSAT students</div></div>
+      <div className="module-brand-row">
+        <img className="module-logo-img" src="/logos/abhimanyu-learning-space.png" alt="Abhimanyu Learning Space logo" />
+        <div className="eyebrow"><i className="dot" /> Abhimanyu Learning Space</div>
       </div>
       <h1>Your academic <em>home.</em></h1>
       <p>Find notes, question papers, syllabi and verified academic updates by programme, semester and course.</p>
-      <div className="actions"><a className="btn primary" href="/resources/browse">Browse resources</a><a className="btn primary" href="/resources/upload">Upload resource</a></div>
+      <div className="actions"><a className="btn primary" href="/resources/browse">Browse resources</a><a className="btn" href="/resources/upload">Upload resource</a></div>
     </div></section>
 
     <section className="section"><div className="shell">
@@ -30,7 +31,7 @@ export default async function Resources() {
         <button className="btn primary" type="submit">Search</button>
       </form>
       <div className="grid4" style={{ marginTop: 16 }}>
-        {types.map(([t, d, i, slug]) => <a className="card" href={"/resources/browse?type=" + slug} key={t}><div className="icon">{i}</div><h3>{t}</h3><p>{d}</p></a>)}
+        {types.map(([t, d, i, slug]) => <a className="card tone-indigo" href={"/resources/browse?type=" + slug} key={t}><FeatureIcon name={i} /><h3>{t}</h3><p>{d}</p></a>)}
       </div>
     </div></section>
 
@@ -42,11 +43,11 @@ export default async function Resources() {
           : rows.length === 0
             ? <div className="listitem"><div><strong>No published resources yet</strong><small>Approved uploads will appear here automatically.</small></div></div>
             : rows.map((r) => <a className="listitem" href={"/resources/browse?q=" + encodeURIComponent(r.title)} key={r.id}>
-              <div><strong>{r.title}</strong><br /><small>{r.programme ?? "CUSAT"} · {r.semester ? "Semester " + r.semester + " · " : ""}{RESOURCE_TYPE_LABELS[r.resourceType] ?? r.resourceType}</small></div><span>→</span>
+              <div><strong>{r.title}</strong><br /><small>{r.programme ?? "CUSAT"} · {r.semester ? "Semester " + r.semester + " · " : ""}{RESOURCE_TYPE_LABELS[r.resourceType] ?? r.resourceType}</small></div><span aria-hidden="true">→</span>
             </a>)}
       </div></div>
     </div></section>
 
-    <section className="section"><div className="shell"><div className="notice"><div className="icon" style={{ margin: 0 }}>©</div><div><strong>Responsible sharing</strong><p>Upload only material you have the right to share. The platform should not host copyrighted textbooks or unauthorised scans.</p></div></div></div></section>
+    <section className="section"><div className="shell"><div className="notice"><NoticeIcon kind="copyright" /><div><strong>Responsible sharing</strong><p>Upload only material you have the right to share. The platform should not host copyrighted textbooks or unauthorised scans.</p></div></div></div></section>
   </PageShell>;
 }

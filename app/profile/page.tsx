@@ -1,4 +1,5 @@
 "use client";
+import { NoticeIcon } from "@/app/components/FeatureIcon";
 
 import PageShell from "../components/PageShell";
 import AcademicSelectors from "../components/AcademicSelectors";
@@ -7,6 +8,8 @@ import { useOptionalConvex } from "../ConvexClientProvider";
 import { useAcademicProfile } from "@/lib/hooks/use-academic-profile";
 import { useEffect, useState } from "react";
 import { CUSAT_DEPARTMENTS, CUSAT_PROGRAMMES } from "@/lib/cusat-catalog";
+import ProfileGoal from "../components/ProfileGoal";
+import Celebrate from "../components/Celebrate";
 
 export default function Profile() {
   const convex = useOptionalConvex();
@@ -134,17 +137,25 @@ export default function Profile() {
     <PageShell>
       <section className="hero compact">
         <div className="shell">
-          <div className="eyebrow">Student Profile</div>
+          <div className="eyebrow"><i className="dot" /> Student profile</div>
           <h1>Your <em>academic identity.</em></h1>
           <p>
-            Set this once and the CUSAT platform can personalise resources, PYQs,
-            scholarships, career opportunities and support.
+            Set this once so resources, question papers, scholarships and Study AI
+            start from your course.
           </p>
         </div>
       </section>
 
       <section className="section">
         <div className="shell">
+          <div style={{ maxWidth: 720, margin: "0 auto 16px" }}>
+            <ProfileGoal
+              compact
+              signedIn
+              allowCelebrate={saved || Boolean(profile?.departmentId && profile?.programme && profile?.semester && profile?.scheme)}
+              profile={{ fullName: form.fullName, departmentId: form.departmentId || null, programme: form.programme || null, semester: form.semester ? Number(form.semester) : null, scheme: form.scheme || null }}
+            />
+          </div>
           <div className="authcard wide">
             <form className="formgrid" onSubmit={submit}>
               <label>
@@ -215,15 +226,16 @@ export default function Profile() {
               </label>
 
               <div className="full">
-                <button className="btn primary" disabled={busy}>
+                <button className="btn primary" disabled={busy} aria-busy={busy}>
                   {busy ? "Saving…" : "Save academic profile"}
                 </button>
               </div>
             </form>
 
             {saved && (
-              <div className="notice" style={{ marginTop: 16 }}>
-                <div className="icon" style={{ margin: 0 }}>✓</div>
+              <div className="notice celebrate" role="status" style={{ marginTop: 16 }}>
+                <NoticeIcon kind="success" />
+                <Celebrate x="36px" y="36px" />
                 <div>
                   <strong>Profile saved</strong>
                   <p>Your academic context is now available to the dashboard and future personalised modules.</p>
@@ -232,7 +244,7 @@ export default function Profile() {
             )}
             {error && (
               <div className="notice" style={{ marginTop: 16 }}>
-                <div className="icon" style={{ margin: 0 }}>!</div>
+                <NoticeIcon kind="alert" />
                 <div>
                   <strong>Could not save</strong>
                   <p>{error}</p>

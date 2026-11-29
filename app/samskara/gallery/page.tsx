@@ -1,3 +1,4 @@
+import { NoticeIcon } from "@/app/components/FeatureIcon";
 import PageShell from "../../components/PageShell";
 import { EmptyState, ErrorState } from "../../components/States";
 import { createClient } from "@/lib/supabase/server";
@@ -37,7 +38,7 @@ export default async function Gallery() {
                 </section>
               );
             })}
-        <div className="notice"><div className="icon" style={{ margin: 0 }} aria-hidden="true">⌁</div><div><strong>Takedown requests</strong><p>If a photo of you appears here and you want it removed, <a className="text-link" href="/support/helpdesk#ticket">open a helpdesk ticket</a> with the album name.</p></div></div>
+        <div className="notice"><NoticeIcon kind="takedown" /><div><strong>Takedown requests</strong><p>If a photo of you appears here and you want it removed, <a className="text-link" href="/support/helpdesk#ticket">open a helpdesk ticket</a> with the album name.</p></div></div>
       </div></section>
     </PageShell>
   );

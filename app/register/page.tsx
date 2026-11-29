@@ -1,4 +1,7 @@
 "use client";
+import { ArrowLeft } from "lucide-react";
+import PasswordInput from "../components/PasswordInput";
+import { NoticeIcon } from "@/app/components/FeatureIcon";
 
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
@@ -80,7 +83,7 @@ export default function Register() {
   return (
     <main className="auth">
       <div className="authcard">
-        <a href="/" className="back">← Back</a>
+        <a href="/" className="back"><ArrowLeft size={16} aria-hidden="true" /> Back</a>
         <img className="auth-logo" src="/logos/sfi-cusat.png" alt="SFI CUSAT" width={52} height={52} />
         <h1>Create your account</h1>
         <p>Create a real student account and then complete your academic profile.</p>
@@ -88,12 +91,12 @@ export default function Register() {
           <label>Full name<input value={name} onChange={(e) => setName(e.target.value)} required placeholder="Your full name" /></label>
           <label>Roll number / student ID<input value={rollNumber} onChange={(e) => setRollNumber(e.target.value)} required autoComplete="off" placeholder="e.g. 20221234" /></label>
           <label>CUSAT email<input value={email} onChange={(e) => setEmail(e.target.value)} type="email" required placeholder="you@cusat.ac.in" /></label>
-          <label>Password<input value={password} onChange={(e) => setPassword(e.target.value)} type="password" minLength={8} required /></label>
-          <label>Confirm password<input value={confirm} onChange={(e) => setConfirm(e.target.value)} type="password" minLength={8} required /></label>
+          <label>Password<PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} minLength={8} required /></label>
+          <label>Confirm password<PasswordInput value={confirm} onChange={(e) => setConfirm(e.target.value)} minLength={8} required /></label>
           <Turnstile key={captchaKey} onToken={setCaptchaToken} action="register" />
-          {error && <div className="notice"><div className="icon" style={{ margin: 0 }}>!</div><div><strong>{rollTaken ? "Already registered" : "Registration failed"}</strong><p>{error}</p>{rollTaken && <p><a href="/sign-in" style={{ color: "var(--red)", fontWeight: 700 }}>Sign in</a> · <a href="/forgot-password" style={{ color: "var(--red)", fontWeight: 700 }}>Forgot password?</a></p>}</div></div>}
-          {message && <div className="notice"><div className="icon" style={{ margin: 0 }}>✓</div><div><strong>Check your email</strong><p>{message}</p></div></div>}
-          <button className="btn primary" disabled={busy}>{busy ? "Creating account…" : "Create account"}</button>
+          {error && <div className="notice"><NoticeIcon kind="alert" /><div><strong>{rollTaken ? "Already registered" : "Registration failed"}</strong><p>{error}</p>{rollTaken && <p><a href="/sign-in" style={{ color: "var(--red)", fontWeight: 700 }}>Sign in</a> · <a href="/forgot-password" style={{ color: "var(--red)", fontWeight: 700 }}>Forgot password?</a></p>}</div></div>}
+          {message && <div className="notice"><NoticeIcon kind="success" /><div><strong>Check your email</strong><p>{message}</p></div></div>}
+          <button className="btn primary" disabled={busy} aria-busy={busy}>{busy ? "Creating account…" : "Create account"}</button>
         </form>
         <p className="fine">Already registered? <a href="/sign-in" style={{ color: "var(--red)", fontWeight: 700 }}>Sign in</a></p>
       </div>

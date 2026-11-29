@@ -1,4 +1,7 @@
 "use client";
+import { ArrowLeft } from "lucide-react";
+import PasswordInput from "../components/PasswordInput";
+import { NoticeIcon } from "@/app/components/FeatureIcon";
 
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -36,19 +39,19 @@ function SignInForm() {
   return (
     <main className="auth">
       <div className="authcard">
-        <a href="/" className="back">← Back</a>
+        <a href="/" className="back"><ArrowLeft size={16} aria-hidden="true" /> Back</a>
         <img className="auth-logo" src="/logos/sfi-cusat.png" alt="SFI CUSAT" width={52} height={52} />
         <h1>Welcome back</h1>
         <p>Sign in to connect your academic profile, requests, resources and notifications.</p>
         <form onSubmit={submit}>
-          <label>Email<input value={email} onChange={(e) => setEmail(e.target.value)} type="email" required placeholder="you@cusat.ac.in" /></label>
-          <label>Password<input value={password} onChange={(e) => setPassword(e.target.value)} type="password" required placeholder="••••••••" /></label>
-          <a href="/forgot-password" style={{ justifySelf: "end", fontSize: 12, color: "var(--red)", fontWeight: 700, marginTop: -6 }}>Forgot password?</a>
+          <label>Email<input value={email} onChange={(e) => setEmail(e.target.value)} type="email" required autoComplete="email" placeholder="you@cusat.ac.in" /></label>
+          <label>Password<PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" /></label>
+          <a href="/forgot-password" className="text-link" style={{ justifySelf: "end", fontSize: 14, marginTop: -4 }}>Forgot password?</a>
           <Turnstile key={captchaKey} onToken={setCaptchaToken} action="sign_in" />
-          {error && <div className="notice" role="alert"><div className="icon" style={{ margin: 0 }}>!</div><div><strong>Sign-in failed</strong><p>{error}</p></div></div>}
-          <button className="btn primary" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
+          {error && <div className="notice" role="alert"><NoticeIcon kind="alert" /><div><strong>Sign-in failed</strong><p>{error}</p></div></div>}
+          <button className="btn primary" disabled={busy} aria-busy={busy}>{busy ? "Signing in…" : "Sign in"}</button>
         </form>
-        <p className="fine">New here? <a href="/register" style={{ color: "var(--red)", fontWeight: 700 }}>Create an account</a></p>
+        <p className="fine">New here? <a href="/register" className="text-link">Create an account</a></p>
       </div>
     </main>
   );

@@ -1,4 +1,6 @@
 "use client";
+import { SuccessMark } from "@/app/components/Celebrate";
+import FeatureIcon from "@/app/components/FeatureIcon";
 import PageShell from "../../../components/PageShell";
 import { FormMessage } from "../../../components/States";
 import { useEffect, useState, type FormEvent } from "react";
@@ -51,9 +53,9 @@ export default function Register() {
       <div className="eyebrow">Samskara · Competition Registration</div><h1>Register to <em>participate.</em></h1>
       <p>Pick an open competition and confirm your entry. Your registration is linked to your signed-in student account.</p>
     </div></section>
-    {done ? <div className="shell"><div className="form-success"><div className="form-success-icon" aria-hidden="true">✓</div><h2>Registration <em>saved.</em></h2><p>You are registered for {current?.title}. Reference: <strong>{done.slice(0, 8).toUpperCase()}</strong>.</p><div className="actions"><a className="btn primary" href="/samskara/competitions">Back to competitions</a></div></div></div> :
+    {done ? <div className="shell"><div className="form-success"><SuccessMark /><h2>Registration <em>saved.</em></h2><p>You are registered for {current?.title}. Reference: <strong>{done.slice(0, 8).toUpperCase()}</strong>.</p><div className="actions"><a className="btn primary" href="/samskara/competitions">Back to competitions</a></div></div></div> :
     <section className="form-section"><div className="shell form-layout"><div className="form-card">
-      <div className="form-card-head"><div className="form-card-icon" aria-hidden="true">★</div><div><small>Participant details</small><h2>Choose your competition</h2></div></div>
+      <div className="form-card-head"><FeatureIcon name="competitions" className="form-card-icon" /><div><small>Participant details</small><h2>Choose your competition</h2></div></div>
       {competitions === null ? <p role="status">Loading open competitions…</p>
         : loadError ? <FormMessage kind="error">{loadError}</FormMessage>
         : competitions.length === 0 ? <div className="empty" role="status"><strong>No competitions are open for registration</strong><p>Check back when the Samskara team publishes the next one.</p><a className="btn" href="/samskara/competitions" style={{ marginTop: 12 }}>See all competitions</a></div>
@@ -62,7 +64,7 @@ export default function Register() {
             {allowsTeam && <label className="polished-field full"><span>Team name {current?.mode === "team" && <b>*</b>}</span><input name="team_name" maxLength={120} required={current?.mode === "team"} placeholder="Leave blank to enter individually" /></label>}
           </div>
           {error && <FormMessage kind="error">{error}</FormMessage>}
-          <div className="form-actions"><div className="form-note"><strong aria-hidden="true">★</strong><span>You will need to be signed in. Event communication uses your account email.</span></div><button className="btn primary" disabled={busy}>{busy ? "Saving…" : "Submit registration"}</button></div>
+          <div className="form-actions"><div className="form-note"><strong aria-hidden="true">★</strong><span>You will need to be signed in. Event communication uses your account email.</span></div><button className="btn primary" disabled={busy} aria-busy={busy}>{busy ? "Saving…" : "Submit registration"}</button></div>
         </form>}
     </div></div></section>}
   </PageShell>;

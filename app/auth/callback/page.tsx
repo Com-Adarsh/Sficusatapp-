@@ -1,4 +1,5 @@
 "use client";
+import { NoticeIcon } from "@/app/components/FeatureIcon";
 
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -48,7 +49,7 @@ function Callback() {
         {error ? (
           <>
             <h1>That link didn&apos;t work</h1>
-            <div className="notice"><div className="icon" style={{ margin: 0 }}>!</div><div><strong>Couldn&apos;t verify your link</strong><p>{error}</p></div></div>
+            <div className="notice"><NoticeIcon kind="alert" /><div><strong>Couldn&apos;t verify your link</strong><p>{error}</p></div></div>
             <p className="fine">Links work once and expire after a short time. <a href="/forgot-password" style={{ color: "var(--red)", fontWeight: 700 }}>Request a new reset link</a> or <a href="/sign-in" style={{ color: "var(--red)", fontWeight: 700 }}>sign in</a>.</p>
           </>
         ) : (

@@ -64,7 +64,7 @@ export default function DonorPage() {
             <label>Area or hostel<input name="area" maxLength={120} placeholder="Optional" defaultValue={donor?.area ?? ""} /></label>
             <label className="full">Contact preference<select name="contact_preference" defaultValue={donor?.contact_preference ?? "reveal_after_accept"}><option value="reveal_after_accept">Share my contact only after I accept a request</option><option value="coordinator_only">Coordinator contacts me directly</option></select></label>
             {message && <div className="full"><FormMessage kind={message.kind}>{message.text}</FormMessage></div>}
-            <div className="full"><button className="btn primary" disabled={busy}>{busy ? "Saving…" : donor ? "Update donor details" : "Register as donor"}</button></div>
+            <div className="full"><button className="btn primary" disabled={busy} aria-busy={busy}>{busy ? "Saving…" : donor ? "Update donor details" : "Register as donor"}</button></div>
           </form>}
     </div></div></section>
   </PageShell>;

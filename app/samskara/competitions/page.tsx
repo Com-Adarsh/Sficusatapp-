@@ -1,3 +1,4 @@
+import { NoticeIcon } from "@/app/components/FeatureIcon";
 import PageShell from "../../components/PageShell";
 import ModuleLogo from "../../components/ModuleLogo";
 import { EmptyState, ErrorState, formatDate } from "../../components/States";
@@ -32,7 +33,7 @@ export default async function Competitions() {
                 </article>
               );
             })}</div>}
-        <div className="notice" style={{ marginTop: 18 }}><div className="icon" style={{ margin: 0 }} aria-hidden="true">★</div><div><strong>Results</strong><p>Results are published only after coordinator verification.</p></div></div>
+        <div className="notice" style={{ marginTop: 18 }}><NoticeIcon kind="results" /><div><strong>Results</strong><p>Results are published only after coordinator verification.</p></div></div>
       </div></section>
     </PageShell>
   );

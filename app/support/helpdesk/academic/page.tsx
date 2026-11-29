@@ -1,4 +1,5 @@
 "use client";
+import FeatureIcon, { NoticeIcon } from "@/app/components/FeatureIcon";
 
 import PageShell from "../../../components/PageShell";
 import TicketForm from "../TicketForm";
@@ -82,7 +83,7 @@ export default function Academic() {
 
               return (
                 <article className="card" key={department.id}>
-                  <div className="icon">▦</div>
+                  <FeatureIcon name="academic" />
                   <h3>{department.name}</h3>
                   <p>
                     {programmeCount
@@ -105,7 +106,7 @@ export default function Academic() {
           </div>
 
           <div className="notice" style={{ marginTop: 18 }}>
-            <div className="icon" style={{ margin: 0 }}>✓</div>
+            <NoticeIcon kind="success" />
             <div>
               <strong>Official CAT 2026 academic catalogue</strong>
               <p>
@@ -123,7 +124,7 @@ export default function Academic() {
           <div className="shell">
             <div className="form-card">
               <div className="form-card-head">
-                <div className="form-card-icon">▦</div>
+                <FeatureIcon name="academic" className="form-card-icon" />
                 <div>
                   <small>Department coordinator</small>
                   <h2>Add your department</h2>
