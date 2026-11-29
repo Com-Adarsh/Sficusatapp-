@@ -573,21 +573,41 @@ alter table public.resources
   add column if not exists department_name text,
   add column if not exists programme_name text;
 
+-- Production's resources.status may be an enum (moderation_status) without
+-- the values the app writes. Add them; nothing existing changes. Policies
+-- below compare status as text so they work with either an enum or text.
+do $do$
+declare
+  t regtype;
+begin
+  select a.atttypid::regtype into t
+  from pg_attribute a
+  where a.attrelid = 'public.resources'::regclass and a.attname = 'status' and not a.attisdropped;
+  if t is not null and exists (select 1 from pg_type where oid = t and typtype = 'e') then
+    execute format('alter type %s add value if not exists %L', t, 'pending');
+    execute format('alter type %s add value if not exists %L', t, 'published');
+    execute format('alter type %s add value if not exists %L', t, 'rejected');
+  end if;
+exception when others then
+  raise notice 'resources.status enum values not added: %', sqlerrm;
+end
+$do$;
+
 alter table public.resources enable row level security;
 
 drop policy if exists "published resources are readable" on public.resources;
 create policy "published resources are readable" on public.resources for select to anon, authenticated
-  using (status = 'published');
+  using (status::text = 'published');
 drop policy if exists "users can read own resource submissions" on public.resources;
 create policy "users can read own resource submissions" on public.resources for select to authenticated
   using ((select auth.uid()) = uploader_id);
 drop policy if exists "users can submit resources" on public.resources;
 create policy "users can submit resources" on public.resources for insert to authenticated
-  with check ((select auth.uid()) = uploader_id and status = 'pending' and rights_confirmed = true);
+  with check ((select auth.uid()) = uploader_id and status::text = 'pending' and rights_confirmed = true);
 drop policy if exists "users can edit own pending resources" on public.resources;
 create policy "users can edit own pending resources" on public.resources for update to authenticated
-  using ((select auth.uid()) = uploader_id and status = 'pending')
-  with check ((select auth.uid()) = uploader_id and status = 'pending');
+  using ((select auth.uid()) = uploader_id and status::text = 'pending')
+  with check ((select auth.uid()) = uploader_id and status::text = 'pending');
 drop policy if exists "Support staff moderate resources" on public.resources;
 create policy "Support staff moderate resources" on public.resources for all to authenticated
   using ((select public.is_support_staff())) with check ((select public.is_support_staff()));
@@ -631,7 +651,7 @@ begin
   drop policy if exists "Published resource files are readable" on storage.objects;
   create policy "Published resource files are readable" on storage.objects for select to anon, authenticated
     using (bucket_id = 'resources'
-           and exists (select 1 from public.resources r where r.file_path = name and r.status = 'published'));
+           and exists (select 1 from public.resources r where r.file_path = name and r.status::text = 'published'));
 
   drop policy if exists "Resource uploaders delete own files" on storage.objects;
   create policy "Resource uploaders delete own files" on storage.objects for delete to authenticated
@@ -734,7 +754,7 @@ create policy "requesters can create blood requests" on public.blood_requests fo
   with check ((select auth.uid()) = requester_id);
 drop policy if exists "requesters can update own open requests" on public.blood_requests;
 create policy "requesters can update own open requests" on public.blood_requests for update to authenticated
-  using ((select auth.uid()) = requester_id and status in ('open','matched'))
+  using ((select auth.uid()) = requester_id and status::text in ('open','matched'))
   with check ((select auth.uid()) = requester_id);
 drop policy if exists "Aashraya staff manage blood requests" on public.blood_requests;
 create policy "Aashraya staff manage blood requests" on public.blood_requests for all to authenticated
@@ -772,7 +792,7 @@ create policy "requesters can create scribe requests" on public.scribe_requests 
   with check ((select auth.uid()) = requester_id);
 drop policy if exists "requesters can update own open scribe requests" on public.scribe_requests;
 create policy "requesters can update own open scribe requests" on public.scribe_requests for update to authenticated
-  using ((select auth.uid()) = requester_id and status in ('open','matching'))
+  using ((select auth.uid()) = requester_id and status::text in ('open','matching'))
   with check ((select auth.uid()) = requester_id);
 drop policy if exists "Sahayi coordinators read scribe requests" on public.scribe_requests;
 create policy "Sahayi coordinators read scribe requests" on public.scribe_requests for select to authenticated
@@ -791,7 +811,7 @@ create policy "volunteers can register themselves" on public.scribe_volunteers f
   with check ((select auth.uid()) = user_id);
 drop policy if exists "volunteers can update own pending profile" on public.scribe_volunteers;
 create policy "volunteers can update own pending profile" on public.scribe_volunteers for update to authenticated
-  using ((select auth.uid()) = user_id and status in ('pending','approved','paused'))
+  using ((select auth.uid()) = user_id and status::text in ('pending','approved','paused'))
   with check ((select auth.uid()) = user_id);
 drop policy if exists "Sahayi coordinators read volunteers" on public.scribe_volunteers;
 create policy "Sahayi coordinators read volunteers" on public.scribe_volunteers for select to authenticated
@@ -854,7 +874,7 @@ create policy "Users mark own notifications read" on public.notifications for up
 -- FAQs
 drop policy if exists "Published FAQs are public" on public.faqs;
 create policy "Published FAQs are public" on public.faqs for select to anon, authenticated
-  using (status = 'published');
+  using (status::text = 'published');
 drop policy if exists "Support staff manage FAQs" on public.faqs;
 create policy "Support staff manage FAQs" on public.faqs for all to authenticated
   using ((select public.is_support_staff())) with check ((select public.is_support_staff()));
@@ -886,7 +906,7 @@ create policy "Support staff create grievance updates" on public.grievance_updat
 -- Issues
 drop policy if exists "Public issues are visible when moderated" on public.issues;
 create policy "Public issues are visible when moderated" on public.issues for select to anon, authenticated
-  using (status in ('acknowledged','in_progress','resolved','closed'));
+  using (status::text in ('acknowledged','in_progress','resolved','closed'));
 drop policy if exists "Authenticated users can submit issues" on public.issues;
 create policy "Authenticated users can submit issues" on public.issues for insert to authenticated
   with check ((select auth.uid()) = created_by);
@@ -901,7 +921,7 @@ create policy "Users manage own issue votes" on public.issue_votes for all to au
 -- Interventions
 drop policy if exists "Completed interventions are public" on public.interventions;
 create policy "Completed interventions are public" on public.interventions for select to anon, authenticated
-  using (status = 'completed');
+  using (status::text = 'completed');
 drop policy if exists "Support staff manage interventions" on public.interventions;
 create policy "Support staff manage interventions" on public.interventions for all to authenticated
   using ((select public.is_support_staff())) with check ((select public.is_support_staff()));
