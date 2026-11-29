@@ -6,6 +6,16 @@ const nextConfig: NextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
+  async redirects() {
+    const cbt = "/support/helpdesk/academic/cbt";
+    return [
+      // The old CBT exam list, demo test and results pages were replaced by
+      // the mock-test home, the exam runner and My results.
+      { source: `${cbt}/tests`, destination: cbt, permanent: false },
+      { source: `${cbt}/test/demo`, destination: cbt, permanent: false },
+      { source: `${cbt}/results`, destination: `${cbt}/history`, permanent: false },
+    ];
+  },
 };
 
 export default nextConfig;

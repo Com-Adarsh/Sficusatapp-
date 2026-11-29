@@ -40,23 +40,23 @@ export default function Academic() {
           <div className="academic-cbt-card">
             <div>
               <span className="cbt-kicker">CBT · COMPUTER-BASED TESTING</span>
-              <h2>Conduct exams like a real <em>computer-based test.</em></h2>
+              <h2>CUSAT CAT mock tests, <em>free.</em></h2>
               <p>
-                Department coordinators can create scheduled examinations, upload
-                questions and answer keys, invite students worldwide, monitor
-                attempts and download final results.
+                Timed computer-based mock exams and practice sessions in the CUSAT CAT
+                pattern: Physics, Chemistry and Mathematics with +4 / −1 marking,
+                instant solutions and score tracking.
               </p>
               <div className="cbt-pills">
-                <span>Timed exams</span><span>Question palette</span><span>Autosave</span>
-                <span>Answer-key scoring</span><span>Result export</span>
+                <span>Timed mock exams</span><span>Question palette</span><span>Pause & resume</span>
+                <span>Practice with solutions</span><span>Subject-wise analysis</span>
               </div>
             </div>
             <div className="cbt-card-actions">
-              <a className="btn primary" href="/support/helpdesk/academic/cbt/coordinator">
-                Coordinator dashboard
+              <a className="btn primary" href="/support/helpdesk/academic/cbt">
+                Take a mock test
               </a>
-              <a className="btn" href="/support/helpdesk/academic/cbt/tests">
-                Find an examination
+              <a className="btn" href="/support/helpdesk/academic/cbt/history">
+                My results
               </a>
             </div>
           </div>
