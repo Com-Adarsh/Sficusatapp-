@@ -34,8 +34,8 @@ function toResource(row: Row): PublishedResource {
     schemeYear: str(row, "scheme_year", "academic_year", "scheme"),
     externalUrl: str(row, "external_url", "file_url", "url", "link"),
     createdAt: str(row, "published_at", "created_at") ?? row.created_at,
-    department: null,
-    programme: null,
+    department: str(row, "department_name", "department"),
+    programme: str(row, "programme_name", "programme"),
     courseCode: str(row, "course_code"),
     courseTitle: str(row, "subject", "course_title"),
   };
@@ -56,7 +56,18 @@ export async function listPublishedResources(options: { limit?: number } = {}): 
       .order("created_at", { ascending: false })
       .limit(options.limit ?? 500);
     if (error) return { rows: [], error: error.message };
-    return { rows: ((data ?? []) as unknown as Row[]).map(toResource), error: null };
+    const raw = (data ?? []) as unknown as Row[];
+    const rows = raw.map(toResource);
+    // Uploaded files live in the private "resources" bucket; give each
+    // published file a short-lived download link.
+    const paths = raw.map((r, i) => (!rows[i].externalUrl && typeof r.file_path === "string" && r.file_path ? r.file_path : null));
+    const wanted = paths.filter((p): p is string => !!p);
+    if (wanted.length) {
+      const { data: signed } = await supabase.storage.from("resources").createSignedUrls(wanted, 60 * 60);
+      const byPath = new Map((signed ?? []).filter((s) => s.signedUrl).map((s) => [s.path, s.signedUrl]));
+      paths.forEach((p, i) => { if (p && byPath.has(p)) rows[i].externalUrl = byPath.get(p)!; });
+    }
+    return { rows, error: null };
   } catch (e) {
     return { rows: [], error: e instanceof Error ? e.message : "Could not load resources." };
   }

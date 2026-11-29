@@ -3,7 +3,13 @@
 import { FormMessage } from "../../components/States";
 import PageShell from "../../components/PageShell";
 import AcademicSelectors from "../../components/AcademicSelectors";
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
+import { createClient } from "@/lib/supabase/client";
+import { friendlyError } from "@/lib/supabase/errors";
+import { CUSAT_DEPARTMENT_BY_ID, CUSAT_PROGRAMMES } from "@/lib/cusat-catalog";
+import { RESOURCE_TYPE_LABELS, type ResourceType } from "@/lib/resources";
+
+const MAX_BYTES = 25 * 1024 * 1024;
 import {
   ArrowRight,
   BookOpen,
@@ -20,10 +26,10 @@ import {
 } from "lucide-react";
 
 export default function Upload() {
-  const [submitted] = useState(false);
-  // Uploads have no storage bucket or matching table columns in production yet, so
-  // the form must not pretend to queue anything.
-  const [blocked, setBlocked] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [file, setFile] = useState<File | null>(null);
   const [fileName, setFileName] = useState("");
   const [fileSize, setFileSize] = useState("");
   const [departmentId, setDepartmentId] = useState("");
@@ -33,11 +39,64 @@ export default function Upload() {
 
   const handleFile = (file?: File) => {
     if (!file) return;
+    setFile(file);
+    setError(file.size > MAX_BYTES ? "That file is over 25 MB. Please upload a smaller file." : null);
     setFileName(file.name);
     setFileSize(file.size < 1024 * 1024
       ? `${(file.size / 1024).toFixed(0)} KB`
       : `${(file.size / (1024 * 1024)).toFixed(1)} MB`);
   };
+
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (busy) return;
+    if (!file) return setError("Please choose a file to upload.");
+    if (file.size > MAX_BYTES) return setError("That file is over 25 MB. Please upload a smaller file.");
+    const f = new FormData(e.currentTarget);
+    setBusy(true);
+    setError(null);
+    const supabase = createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+      setBusy(false);
+      return setError("Please sign in before uploading. Your file was not uploaded.");
+    }
+    const safeName = file.name.replace(/[^A-Za-z0-9._-]+/g, "_").slice(-120);
+    const path = `${user.id}/${Date.now()}-${safeName}`;
+    const up = await supabase.storage.from("resources").upload(path, file, { contentType: file.type || undefined, upsert: false });
+    if (up.error) {
+      setBusy(false);
+      return setError(/bucket not found/i.test(up.error.message)
+        ? "Uploads are not set up on the server yet. Your file was not uploaded."
+        : `The file could not be uploaded: ${up.error.message}`);
+    }
+    const type = String(f.get("resource_type")) as ResourceType;
+    const programme = CUSAT_PROGRAMMES.find((p) => p.id === programmeId);
+    const semesterNumber = Number(semester);
+    const text = (key: string) => String(f.get(key) ?? "").trim() || null;
+    const { error: insertError } = await supabase.from("resources").insert({
+      title: String(f.get("title")).trim(),
+      resource_type: type,
+      category: RESOURCE_TYPE_LABELS[type],
+      department_name: CUSAT_DEPARTMENT_BY_ID[departmentId]?.name ?? null,
+      programme_name: programme?.name ?? null,
+      subject: courseName.trim() || null,
+      course_code: text("course_code"),
+      semester: Number.isFinite(semesterNumber) && semesterNumber > 0 ? semesterNumber : null,
+      scheme_year: text("scheme_year") ?? text("resource_year"),
+      file_path: path,
+      uploader_id: user.id,
+      rights_confirmed: true,
+      status: "pending",
+    });
+    if (insertError) {
+      await supabase.storage.from("resources").remove([path]);
+      setBusy(false);
+      return setError(friendlyError(insertError));
+    }
+    setBusy(false);
+    setSubmitted(true);
+  }
 
   if (submitted) {
     return (
@@ -107,7 +166,7 @@ export default function Upload() {
                   </div>
                 </div>
 
-                <form onSubmit={(e) => { e.preventDefault(); setBlocked(true); }}>
+                <form onSubmit={submit}>
                   <div className="upload-form-grid">
                     <AcademicSelectors
                       departmentId={departmentId}
@@ -129,22 +188,22 @@ export default function Upload() {
 
                     <label className="upload-field">
                       <span><CalendarDays size={16} /> Academic year / batch</span>
-                      <input placeholder="2026–27" />
+                      <input name="scheme_year" maxLength={20} placeholder="2026–27" />
                     </label>
 
                     <label className="upload-field">
                       <span><Tag size={16} /> Course code</span>
-                      <input placeholder="e.g. STA101" />
+                      <input name="course_code" maxLength={30} placeholder="e.g. STA101" />
                     </label>
 
                     <label className="upload-field">
                       <span><FileText size={16} /> Resource type <b>*</b></span>
                       <div className="upload-control-wrap">
-                        <select required defaultValue="Notes">
-                          <option>Notes</option>
-                          <option>Question Paper</option>
-                          <option>Syllabus</option>
-                          <option>Academic Update</option>
+                        <select name="resource_type" required defaultValue="notes">
+                          <option value="notes">Notes</option>
+                          <option value="question_paper">Question Paper</option>
+                          <option value="syllabus">Syllabus</option>
+                          <option value="academic_update">Academic Update</option>
                         </select>
                         <ChevronDown size={17} />
                       </div>
@@ -152,12 +211,12 @@ export default function Upload() {
 
                     <label className="upload-field">
                       <span><CalendarDays size={16} /> Exam / resource year</span>
-                      <input placeholder="2026" />
+                      <input name="resource_year" maxLength={10} placeholder="2026" />
                     </label>
 
                     <label className="upload-field upload-field-full">
                       <span><FileText size={16} /> Resource title <b>*</b></span>
-                      <input required placeholder="e.g. Probability Theory — Unit 1 Notes" />
+                      <input name="title" required maxLength={200} placeholder="e.g. Probability Theory — Unit 1 Notes" />
                     </label>
                   </div>
 
@@ -189,7 +248,7 @@ export default function Upload() {
                           <strong>{fileName}</strong>
                           <span>{fileSize} · File selected successfully</span>
                         </div>
-                        <button type="button" className="upload-remove" onClick={(e) => { e.preventDefault(); setFileName(""); setFileSize(""); }}>
+                        <button type="button" className="upload-remove" onClick={(e) => { e.preventDefault(); setFile(null); setFileName(""); setFileSize(""); }}>
                           <X size={17} />
                         </button>
                       </>
@@ -207,18 +266,18 @@ export default function Upload() {
                   </label>
 
                   <label className="upload-consent">
-                    <input type="checkbox" required />
+                    <input name="rights_confirmed" type="checkbox" required />
                     <span className="upload-check"><Check size={14} /></span>
                     <span>I have the right to share this material and it does not contain unauthorised copyrighted content.</span>
                   </label>
 
-                  {blocked && <FormMessage kind="error">Online uploads are not connected yet, so nothing was uploaded. Please try again once uploads open.</FormMessage>}
+                  {error && <FormMessage kind="error">{error}</FormMessage>}
                   <div className="upload-submit-row">
                     <div>
                       <span className="upload-submit-note"><ShieldCheck size={14} /> Your upload will be reviewed before it appears publicly.</span>
                     </div>
-                    <button className="upload-primary-btn" type="submit">
-                      Submit for moderation <Send size={17} />
+                    <button className="upload-primary-btn" type="submit" disabled={busy} aria-busy={busy}>
+                      {busy ? "Uploading…" : <>Submit for moderation <Send size={17} /></>}
                     </button>
                   </div>
                 </form>

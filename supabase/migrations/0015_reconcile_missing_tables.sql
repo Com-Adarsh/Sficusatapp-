@@ -488,7 +488,12 @@ alter table public.resources
   add column if not exists uploader_id uuid,
   add column if not exists rights_confirmed boolean default false,
   add column if not exists status text default 'pending',
-  add column if not exists download_count int default 0;
+  add column if not exists download_count int default 0,
+  add column if not exists category text,
+  add column if not exists course_code text,
+  add column if not exists subject text,
+  add column if not exists department_name text,
+  add column if not exists programme_name text;
 
 alter table public.resources enable row level security;
 
@@ -515,6 +520,7 @@ grant select, insert, update on public.resources to authenticated;
 -- Private Storage bucket "resources". Files go under <user id>/<file name>.
 -- Uploaders and staff can read pending files; everyone can read a file once
 -- its resources row is published. 25 MB limit, documents and images only.
+-- The bucket stays private even if it already existed.
 do $do$
 begin
   if to_regclass('storage.buckets') is null then
@@ -528,8 +534,12 @@ begin
                 'application/msword',
                 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
                 'application/vnd.ms-powerpoint',
-                'application/vnd.openxmlformats-officedocument.presentationml.presentation'])
-  on conflict (id) do nothing;
+                'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+                'application/vnd.ms-excel',
+                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                'text/plain'])
+  on conflict (id) do update set allowed_mime_types = excluded.allowed_mime_types,
+                                 file_size_limit = excluded.file_size_limit;
 
   drop policy if exists "Resource uploaders add own files" on storage.objects;
   create policy "Resource uploaders add own files" on storage.objects for insert to authenticated
