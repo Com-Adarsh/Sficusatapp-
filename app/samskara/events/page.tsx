@@ -23,6 +23,7 @@ export default async function Events() {
           : upcoming.length === 0 ? <EmptyState title="No upcoming events published" action={<a className="btn" href="/samskara/volunteers">Volunteer with Samskara</a>}>New events are listed here once the cultural team publishes them.</EmptyState>
           : <div className="grid3">{upcoming.map((e) => (
               <article className="card" key={e.id}>
+                {e.image_url && <img className="card-cover event-cover" src={e.image_url} alt={e.image_alt ?? ""} loading="lazy" />}
                 {e.category && <span className="chip">{e.category.replace(/_/g, " ")}</span>}
                 <h3 style={{ marginTop: 12 }}>{e.title}</h3>
                 <p><strong><time dateTime={e.starts_at}>{formatDate(e.starts_at, true)}</time></strong>{e.venue ? ` · ${e.venue}` : ""}</p>
