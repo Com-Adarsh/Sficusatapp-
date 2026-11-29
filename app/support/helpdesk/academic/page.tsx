@@ -1,16 +1,13 @@
 "use client";
 
 import PageShell from "../../../components/PageShell";
-import AcademicSelectors from "../../../components/AcademicSelectors";
+import TicketForm from "../TicketForm";
 import { useState } from "react";
 import { CUSAT_DEPARTMENTS, CUSAT_PROGRAMMES } from "@/lib/cusat-catalog";
 
 export default function Academic() {
   const [q, setQ] = useState("");
   const [showForm, setShowForm] = useState(false);
-  const [sent, setSent] = useState(false);
-  const [departmentId, setDepartmentId] = useState("");
-  const [programmeId, setProgrammeId] = useState("");
 
   const rows = CUSAT_DEPARTMENTS.filter((department) =>
     department.name.toLowerCase().includes(q.toLowerCase()),
@@ -93,10 +90,12 @@ export default function Academic() {
                       : "Department information can be published here after coordinator verification."}
                   </p>
                   <button className="btn" type="button" onClick={() => {
-                    setDepartmentId(department.id);
-                    setProgrammeId("");
                     setShowForm(true);
-                    setTimeout(() => document.getElementById("add-department")?.scrollIntoView({ behavior: "smooth" }), 0);
+                    setTimeout(() => {
+                      document.getElementById("add-department")?.scrollIntoView();
+                      const input = document.querySelector<HTMLInputElement>('#add-department input[name="department"]');
+                      if (input) { input.value = department.name; input.focus(); }
+                    }, 0);
                   }}>
                     Add / update department
                   </button>
@@ -135,90 +134,15 @@ export default function Academic() {
                 </div>
               </div>
 
-              {sent ? (
-                <div className="form-success" style={{ margin: "24px auto 0" }}>
-                  <div className="form-success-icon">✓</div>
-                  <h2>Department sent for <em>verification.</em></h2>
-                  <p>
-                    Thank you. A moderator can verify the coordinator details and
-                    official department information before publication.
-                  </p>
-                  <button
-                    className="btn primary"
-                    type="button"
-                    onClick={() => { setSent(false); setShowForm(false); }}
-                  >
-                    Back to directory
-                  </button>
-                </div>
-              ) : (
-                <form
-                  className="polished-form"
-                  onSubmit={(e) => { e.preventDefault(); setSent(true); }}
-                >
-                  <div className="polished-grid">
-                    <AcademicSelectors
-                      departmentId={departmentId}
-                      programmeId={programmeId}
-                      onDepartmentChange={(value) => {
-                        setDepartmentId(value);
-                        setProgrammeId("");
-                      }}
-                      onProgrammeChange={setProgrammeId}
-                      programmeRequired
-                    />
-
-                    <label className="polished-field">
-                      <span>Coordinator name <b>*</b></span>
-                      <input required placeholder="Full name" />
-                    </label>
-                    <label className="polished-field">
-                      <span>Designation</span>
-                      <input placeholder="e.g. Department Coordinator" />
-                    </label>
-                    <label className="polished-field">
-                      <span>Official email <b>*</b></span>
-                      <input required type="email" placeholder="name@cusat.ac.in" />
-                    </label>
-                    <label className="polished-field">
-                      <span>Office / phone</span>
-                      <input placeholder="Office number or official contact" />
-                    </label>
-                    <label className="polished-field">
-                      <span>Office / block</span>
-                      <input placeholder="Building, room or office" />
-                    </label>
-                    <label className="polished-field full">
-                      <span>Additional programmes / courses</span>
-                      <textarea
-                        rows={3}
-                        placeholder="Add programme variants or course-level information not captured by the catalogue…"
-                      />
-                    </label>
-                    <label className="polished-field full">
-                      <span>Student guidance</span>
-                      <textarea
-                        rows={4}
-                        placeholder="Office hours, common academic contacts, procedures, links or other useful guidance…"
-                      />
-                    </label>
-                    <label className="polished-field full">
-                      <span>Official department webpage</span>
-                      <input type="url" placeholder="https://…" />
-                    </label>
-                  </div>
-                  <div className="form-actions">
-                    <div className="form-note">
-                      <strong>✓</strong>
-                      <span>
-                        Only verified department information should be published.
-                        Use an official CUSAT email wherever possible.
-                      </span>
-                    </div>
-                    <button className="btn primary">Submit department →</button>
-                  </div>
-                </form>
-              )}
+              <TicketForm category="department_listing" subjectField="department" subjectPrefix="Department information" submitLabel="Submit department" note="Only verified department information is published. Use an official CUSAT email wherever possible." fields={[
+                { name: "department", label: "Department and programme", required: true, placeholder: "e.g. Department of Statistics, M.Sc. Statistics" },
+                { name: "coordinator", label: "Coordinator name", required: true },
+                { name: "designation", label: "Designation", placeholder: "e.g. Department Coordinator" },
+                { name: "email", label: "Official email", required: true, placeholder: "name@cusat.ac.in" },
+                { name: "office", label: "Office, block or phone" },
+                { name: "webpage", label: "Official department webpage", type: "url" },
+                { name: "guidance", label: "Student guidance", type: "textarea", placeholder: "Office hours, common contacts, procedures, links…" },
+              ]} />
             </div>
           </div>
         </section>

@@ -1,11 +1,12 @@
 "use client";
 import {FormEvent,useState} from "react";
 import {createBrowserClient} from "@/lib/supabase/client";
+import {friendlyError} from "@/lib/supabase/errors";
 import PageShell from "../../../components/PageShell";
 
 export default function NewIssue(){
  const[msg,setMsg]=useState(""); const[busy,setBusy]=useState(false);
- async function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();setBusy(true);setMsg("");const f=new FormData(e.currentTarget);const s=createBrowserClient();const{data:{user}}=await s.auth.getUser();if(!user){location.href="/sign-in";return;}const{error}=await s.from("issues").insert({created_by:user.id,anonymous:f.get("anonymous")==="on",title:f.get("title"),description:f.get("description"),category:f.get("category")});setBusy(false);setMsg(error?error.message:"Issue submitted for moderation.");if(!error)e.currentTarget.reset();}
+ async function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();const formEl=e.currentTarget;setBusy(true);setMsg("");const f=new FormData(formEl);const s=createBrowserClient();const{data:{user}}=await s.auth.getUser();if(!user){setBusy(false);location.href="/sign-in?next=/support/issues/new";return;}const{error}=await s.from("issues").insert({created_by:user.id,anonymous:f.get("anonymous")==="on",title:f.get("title"),description:f.get("description"),category:f.get("category")});setBusy(false);setMsg(error?friendlyError(error):"Issue submitted. It will appear publicly once a moderator reviews it.");if(!error)formEl.reset();}
  return <PageShell><section className="hero compact form-hero"><div className="shell"><a href="/support/issues" className="back">← Student Issues</a><div className="eyebrow" style={{marginTop:18}}>Student Support · Issues</div><h1>Raise a student <em>issue.</em></h1><p>Tell us what needs attention. Published issues are moderated and anonymised, so avoid unnecessary personal or sensitive information.</p><div className="form-hero-meta"><span>◎ Moderated</span><span>◎ Anonymous by default</span><span>◎ Privacy first</span></div></div></section>
  <section className="form-section"><div className="shell form-layout"><div className="form-card"><div className="form-card-head"><div className="form-card-icon">◉</div><div><small>Step 1 · Your concern</small><h2>Describe what students need</h2><p>A clear title and description help the issue reach the right people.</p></div></div>
  <form className="polished-form" onSubmit={submit}><div className="polished-grid">

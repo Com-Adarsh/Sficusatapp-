@@ -3,16 +3,17 @@
 import PageShell from "../components/PageShell";
 import AcademicSelectors from "../components/AcademicSelectors";
 import { api } from "@/lib/convex-api";
-import { useMutation, useQuery } from "convex/react";
+import { useOptionalConvex } from "../ConvexClientProvider";
+import { useAcademicProfile } from "@/lib/hooks/use-academic-profile";
 import { useEffect, useState } from "react";
 import { CUSAT_DEPARTMENTS, CUSAT_PROGRAMMES } from "@/lib/cusat-catalog";
-import { createClient as createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export default function Profile() {
-  const [signedIn, setSignedIn] = useState<boolean | null>(null);
-  const profile = useQuery(api.platform.myAcademicProfile, signedIn === true ? {} : "skip");
-  const departments = useQuery(api.platform.listDepartments, signedIn === true ? {} : "skip");
-  const saveProfile = useMutation(api.platform.saveAcademicProfile);
+  const convex = useOptionalConvex();
+  const profileState = useAcademicProfile();
+  const signedIn = profileState.status === "loading" ? null : profileState.status !== "signed-out";
+  const profile = profileState.status === "ready" ? profileState.profile : null;
+  const [departments, setDepartments] = useState<{ legacyId: string; name: string }[] | undefined>();
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -31,8 +32,11 @@ export default function Profile() {
   });
 
   useEffect(() => {
-    createSupabaseBrowserClient().auth.getUser().then(({ data }) => setSignedIn(Boolean(data.user)));
-  }, []);
+    if (!convex || profileState.status !== "ready") return;
+    convex.query(api.platform.listDepartments, {})
+      .then((rows) => setDepartments(rows as { legacyId: string; name: string }[]))
+      .catch(() => setDepartments([]));
+  }, [convex, profileState.status]);
 
   useEffect(() => {
     if (!profile) return;
@@ -95,7 +99,8 @@ export default function Profile() {
     setSaved(false);
     setError("");
     try {
-      await saveProfile({
+      if (!convex) throw new Error("The profile service is not configured.");
+      await convex.mutation(api.platform.saveAcademicProfile, {
         studentId: form.studentId || undefined,
         rollNumber: form.rollNumber || undefined,
         departmentId: form.departmentId || undefined,
@@ -115,6 +120,10 @@ export default function Profile() {
 
   if (signedIn === null) {
     return <PageShell><section className="section"><div className="shell"><div className="authcard wide"><div className="eyebrow">Student Profile</div><h1>Connecting your <em>student account.</em></h1><p>Checking your secure session before loading academic details.</p></div></div></section></PageShell>;
+  }
+
+  if (profileState.status === "unavailable") {
+    return <PageShell><section className="section"><div className="shell"><div className="authcard" role="alert"><div className="eyebrow">Student Profile</div><h1>Profile service <em>unavailable.</em></h1><p>{profileState.message} Your account is fine; please try again in a few minutes.</p><div className="actions"><button className="btn primary" type="button" onClick={profileState.reload}>Try again</button><a className="btn" href="/dashboard">Back to dashboard</a></div></div></div></section></PageShell>;
   }
 
   if (signedIn === false) {

@@ -1,4 +1,6 @@
-export const CBT_API_BASE = process.env.NEXT_PUBLIC_CBT_API_URL || "http://localhost:4000";
+// No localhost fallback: in production an unset URL must show "unavailable", not hit the visitor's machine.
+export const CBT_API_BASE = process.env.NEXT_PUBLIC_CBT_API_URL || "";
+export const CBT_AVAILABLE = CBT_API_BASE !== "";
 
 function token(){return typeof window !== "undefined" ? localStorage.getItem("sfi_cusat_token") : null}
 
@@ -6,6 +8,7 @@ export function setCbtToken(value:string){localStorage.setItem("sfi_cusat_token"
 export function clearCbtToken(){localStorage.removeItem("sfi_cusat_token")}
 
 export async function cbtFetch<T>(path:string,options:RequestInit={}) {
+  if(!CBT_AVAILABLE) throw new Error("The CBT examination service is not connected yet. Please check back later.");
   const headers=new Headers(options.headers);
   headers.set("Content-Type","application/json");
   const t=token(); if(t) headers.set("Authorization",`Bearer ${t}`);
