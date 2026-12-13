@@ -113,3 +113,18 @@ A read-only production Supabase Edge Functions check returned zero Edge Function
 The fail-safe `handle_new_user()` trigger intentionally allows `auth.users` creation to succeed even if a profile or student-role side effect fails. The application therefore exposes a server-only `POST /api/auth/ensure-profile` reconciliation path. It reads the authenticated Supabase user, then uses the server-side service client to idempotently upsert the missing `profiles` row and `student` role. The corresponding test calls the reconciliation twice and verifies that only one profile and one student role result.
 
 The production hotfix remains function-only. It does not backfill or alter existing production rows.
+
+## Explore (Student Spots) — PROPOSED, `20261213100000_explore_spots.sql`, not applied
+
+Staff = `private.explore_is_staff()`: `can_moderate('explore') or is_app_admin()` where the 0020 per-area model exists, otherwise `has_role('moderator') or has_role('admin')`. Design: `docs/EXPLORE_DESIGN.md`. Tests: `supabase/tests/explore_spots_rls.sql`.
+
+| Table | SELECT / USING | INSERT | INSERT WITH CHECK | UPDATE | UPDATE WITH CHECK | DELETE |
+|---|---|---|---|---|---|---|
+| spots | anon: status=approved. authenticated: approved; Self; Staff. Columns: no owner_id/reviewed_by/source/rejection_reason | authenticated; columns name, category, description, maps_url only | Staff, or owner_id=auth.uid() and status=pending and verified=false. Trigger forces pending for everyone (four-eyes) | Self on pending/rejected rows; Staff | Self: owner_id=auth.uid() and status=pending (rejected edits re-queue). Approved rows: edit via spot_revisions. Staff: any | Staff; Self on pending/rejected |
+| spot_revisions | Self; Staff | owner of the approved spot | owner_id=auth.uid(), status=pending, one pending per spot | Self on pending/rejected | status=pending | Staff; Self unless approved |
+| spot_reviews | anon: approved. authenticated: approved; Self; Staff | authenticated; spot_id, rating, body | Self, pending, spot approved; unique (spot_id, owner_id) | Self on pending/rejected | status=pending | Self; Staff |
+| spot_favorites | Self | Self | user_id=auth.uid(), spot approved | — | — | Self |
+| spot_reports | Staff (students get zero rows) | authenticated | reporter_id=auth.uid(), status=open; 20/day | Staff (status column) | Staff | Staff |
+| private.explore_rate_limits | service_role only | service_role | — | service_role | — | service_role |
+
+Public reads go through `public.public_spots` and `public.public_spot_reviews` (security_invoker views, no owner column). Moderation only through SECURITY DEFINER RPCs (`explore_moderate_spot`, `explore_moderate_revision`, `explore_moderate_review`, `explore_import_spots`), which refuse any row the caller owns. `site_settings` gains `grant select (key, value, is_public)` to anon/authenticated so the `explore_enabled` public row is readable.

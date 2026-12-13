@@ -587,12 +587,6 @@ create policy issues_public_approved on public.issues
 for select to anon,authenticated
 using (status='approved' and anonymous=true);
 
-create policy leaderboard_public_read on public.leaderboard
-for select to anon,authenticated using (true);
-
-create policy leaderboard_sessions_service_read on public.leaderboard_sessions
-for select to authenticated using (false);
-
 create index if not exists announcements_owner_id_idx on public.announcements(owner_id);
 create index if not exists audit_log_actor_id_idx on public.audit_log(actor_id);
 create index if not exists blood_requests_owner_id_idx on public.blood_requests(owner_id);
@@ -698,8 +692,7 @@ create table public.leaderboard_sessions (
 alter table public.leaderboard_sessions enable row level security;
 -- force_rls = false in production.
 
-create index leaderboard_sessions_pkey
-  on public.leaderboard_sessions using btree (id);
+-- (index created by the primary key / unique constraint above)
 create index leaderboard_sessions_ip_started_idx
   on public.leaderboard_sessions using btree (ip_hash, started_at desc);
 
@@ -716,8 +709,14 @@ create table public.leaderboard (
 alter table public.leaderboard enable row level security;
 -- force_rls = false in production.
 
-create unique index leaderboard_pkey on public.leaderboard using btree (id);
-create unique index leaderboard_run_id_key on public.leaderboard using btree (run_id);
+-- Policies must follow the tables they reference.
+create policy leaderboard_public_read on public.leaderboard
+for select to anon,authenticated using (true);
+
+create policy leaderboard_sessions_service_read on public.leaderboard_sessions
+for select to authenticated using (false);
+
+
 create index leaderboard_score_created_idx on public.leaderboard using btree (score desc, created_at);
 
 -- ============================================================================
