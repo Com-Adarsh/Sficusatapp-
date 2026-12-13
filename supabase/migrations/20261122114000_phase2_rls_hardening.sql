@@ -90,7 +90,7 @@ begin
     raise exception 'owner_id may only be changed by staff';
   end if;
 
-  foreach protected_column in array[
+  foreach protected_column in array array[
     'verified','reviewed_by','reviewed_at','published_at',
     'rejection','rejection_reason','rejected_at',
     'moderation_status','moderated_by','moderated_at',
@@ -208,7 +208,7 @@ begin
     return new;
   end if;
 
-  foreach col in array[
+  foreach col in array array[
     'verified','attended','checked_in','check_in_at','checkin_at',
     'reviewed_by','reviewed_at','published_at',
     'rejection','rejection_reason','rejected_at',
@@ -392,9 +392,13 @@ for all to authenticated using (false) with check (false);
 -- Non-staff blood-request deletion becomes cancellation.
 drop policy if exists blood_requests_owner on public.blood_requests;
 create policy blood_requests_owner on public.blood_requests
-for select, insert, update to authenticated
-using (owner_id=auth.uid())
-with check (owner_id=auth.uid());
+for select to authenticated using (owner_id=auth.uid());
+drop policy if exists blood_requests_owner_ins on public.blood_requests;
+create policy blood_requests_owner_ins on public.blood_requests
+for insert to authenticated with check (owner_id=auth.uid());
+drop policy if exists blood_requests_owner_upd on public.blood_requests;
+create policy blood_requests_owner_upd on public.blood_requests
+for update to authenticated using (owner_id=auth.uid()) with check (owner_id=auth.uid());
 
 drop policy if exists blood_requests_owner_cancel on public.blood_requests;
 create policy blood_requests_owner_cancel on public.blood_requests
